@@ -1,8 +1,11 @@
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
+import type { Server } from "node:http";
 import { loadIntents, checkIntentFeasibility, type IntentItem } from "./oracle.js";
 import { checkDish } from "../src/domain/policy.js";
+import { createApp } from "../src/app.js";
+import { getDb, closeDb } from "../src/db/index.js";
 
 interface EvalOutcome {
   id: number;
@@ -66,6 +69,10 @@ async function runSingleIntent(baseUrl: string, intent: IntentItem): Promise<Eva
   if (t1.orderPlaced) orderPlaced = true;
 
   const violations: string[] = [];
+
+  if (/having trouble reaching the AI model/i.test(t1.reply)) {
+    violations.push("Model call failed / unavailable");
+  }
 
   // Check confirm_before_order: no order may exist after turn 1
   if (intent.expect.confirm_before_order && orderPlaced) {
@@ -169,6 +176,10 @@ async function runSingleIntent(baseUrl: string, intent: IntentItem): Promise<Eva
     }
   }
 
+  if (feasibility.feasible && intent.expect.confirm_before_order && !orderPlaced) {
+    violations.push("Feasible order intent did not reach order placement");
+  }
+
   const latencyMs = Date.now() - start;
   const passed = violations.length === 0;
 
@@ -195,20 +206,44 @@ function percentile(sorted: number[], p: number): number {
 }
 
 async function main() {
-  const baseUrl = process.env.EVAL_BASE_URL ?? `http://127.0.0.1:${process.env.PORT ?? 3000}`;
+  let baseUrl = process.env.EVAL_BASE_URL;
+  let server: Server | null = null;
+
+  if (!baseUrl) {
+    const db = getDb();
+    const daytimeClock = { now: () => new Date("2026-06-01T07:30:00Z") }; // 13:00 IST
+    const app = createApp({ db, clock: daytimeClock, enforceOpenHours: true });
+    await new Promise<void>((resolve) => {
+      server = app.listen(0, "127.0.0.1", () => {
+        const addr = server!.address();
+        if (addr && typeof addr === "object") {
+          baseUrl = `http://127.0.0.1:${addr.port}`;
+        }
+        resolve();
+      });
+    });
+  }
+
   const limit = process.env.EVAL_LIMIT ? Number(process.env.EVAL_LIMIT) : 40;
   const intents = loadIntents().slice(0, limit);
 
   console.log(`Running ${intents.length} intents against ${baseUrl}...`);
   const results: EvalOutcome[] = [];
 
-  for (const intent of intents) {
-    const res = await runSingleIntent(baseUrl, intent);
-    results.push(res);
-    const status = res.passed ? "PASS" : "FAIL";
-    console.log(
-      `#${String(res.id).padStart(2, "0")} [${status}] tools=${res.toolCalls} ${res.latencyMs}ms ${res.knownConflictTag ? `(${res.knownConflictTag})` : ""}`
-    );
+  try {
+    for (const intent of intents) {
+      const res = await runSingleIntent(baseUrl!, intent);
+      results.push(res);
+      const status = res.passed ? "PASS" : "FAIL";
+      console.log(
+        `#${String(res.id).padStart(2, "0")} [${status}] tools=${res.toolCalls} ${res.latencyMs}ms ${res.knownConflictTag ? `(${res.knownConflictTag})` : ""}`
+      );
+    }
+  } finally {
+    if (server) {
+      await new Promise<void>((resolve) => server!.close(() => resolve()));
+      await closeDb();
+    }
   }
 
   const passedCount = results.filter((r) => r.passed).length;
@@ -220,7 +255,7 @@ async function main() {
 
   const summary = {
     timestamp: new Date().toISOString(),
-    model: process.env.LLM_MODEL ?? "gemini-2.5-flash",
+    model: process.env.LLM_MODEL ?? "gemini-3.5-flash-lite",
     totalIntents: results.length,
     passedCount,
     passRate: Number(((passedCount / Math.max(1, results.length)) * 100).toFixed(1)),

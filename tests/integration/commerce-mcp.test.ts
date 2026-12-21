@@ -7,6 +7,9 @@ import { seedDatabase } from "../../scripts/seed.js";
 import { OrderSimulator } from "../../src/services/simulator.js";
 import { MCP_TOOL_NAMES } from "../../src/mcp/stub.js";
 
+import { sql } from "drizzle-orm";
+import { restaurants } from "../../src/db/schema.js";
+
 const hasDb = Boolean(process.env.DATABASE_URL);
 
 describe.skipIf(!hasDb)("Integration: Commerce, MCP, Guardrails & Concurrency (PostgreSQL)", () => {
@@ -18,7 +21,10 @@ describe.skipIf(!hasDb)("Integration: Commerce, MCP, Guardrails & Concurrency (P
 
   beforeAll(async () => {
     const db = getDb();
-    await seedDatabase();
+    const [{ count }] = await db.select({ count: sql<number>`count(*)::int` }).from(restaurants);
+    if (count < 120) {
+      await seedDatabase();
+    }
     simulator = new OrderSimulator(db, 1);
     const app = createApp({ db, simulator, clock: daytimeClock, enforceOpenHours: true });
     await new Promise<void>((resolve) => {

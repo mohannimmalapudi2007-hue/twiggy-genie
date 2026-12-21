@@ -7,7 +7,7 @@ const EnvSchema = z.object({
   DATABASE_URL: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
   GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
-  LLM_MODEL: z.string().default("gemini-2.5-flash"),
+  LLM_MODEL: z.string().default("gemini-3.5-flash-lite"),
   SESSION_SECRET: z.string().min(16).default("dev-session-secret-change-in-production"),
   ENFORCE_OPEN_HOURS: z
     .string()

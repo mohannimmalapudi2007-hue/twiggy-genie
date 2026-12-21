@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import express, { type Request, type Response, type NextFunction } from "express";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import { hash as argon2Hash, verify as argon2Verify } from "@node-rs/argon2";
 import { eq, and, desc, isNull } from "drizzle-orm";
 import { z } from "zod";

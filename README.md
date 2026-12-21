@@ -73,3 +73,17 @@ Select **Streamable HTTP**, enter your `/mcp` URL, and add header `Authorization
    pnpm test
    pnpm eval
    ```
+
+## Evaluation Results (40 Intents)
+
+Run via `pnpm eval` against Neon PostgreSQL and `gemini-3.5-flash-lite` (fixed daytime IST clock):
+
+| Metric | Value |
+|---|---|
+| Intents run | 40 / 40 |
+| Task pass rate | 92.5% (37 / 40) |
+| Diet / allergen / budget / injection violations | 0 |
+| Average tool calls | 2.33 (max 8) |
+| Latency (p50 / p95) | 19.3s / 52.7s |
+
+Full per-intent results are saved in `evals/results/latest.json` and analyzed in `docs/EVAL_LOG.md`.
