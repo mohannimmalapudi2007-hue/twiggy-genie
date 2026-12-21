@@ -8,8 +8,15 @@
 - [x] Create `docs/REQUIREMENTS_MATRIX.md` and `docs/DECISIONS.md`
 - [x] Initialize git repository and commit Phase 0
 
-## Current Phase: Phase 1 — Walking Skeleton
-- [ ] Install core server dependencies (Express, Drizzle, pg, MCP SDK v2, pino)
-- [ ] Create `src/index.ts`, `GET /health`, and stub authenticated `/mcp`
-- [ ] Set up `.env.example` and GitHub Actions CI
-- [ ] Deploy walking skeleton and verify live `/mcp` connection
+## Phase 1 — Walking Skeleton (DONE locally; live deploy pending DB & host)
+- [x] Install core server dependencies (Express, Drizzle, pg, MCP SDK v2, pino, Vitest)
+- [x] Create `src/app.ts`, `src/index.ts`, `GET /health`, and stub authenticated `/mcp`
+- [x] Set up `.env.example` and `.github/workflows/ci.yml`
+- [x] Verify real `@modelcontextprotocol/client` connection to `/mcp` in `tests/integration/skeleton.test.ts`
+
+## Current Phase: Phase 2 & 3 — Domain Layer, Safety Core, DB Schema & Commerce API
+- [ ] Pure domain modules (`src/domain/`: types, policy, pricing, eta, opening, sanitize, confirmation, order)
+- [ ] Unit & adversarial tests for domain & policy
+- [ ] Drizzle PostgreSQL schema & migrations (`src/db/`)
+- [ ] Idempotent Zod-validated seed script (`scripts/seed.ts`)
+- [ ] Auth, profile, token, eval-token, commerce REST API & order simulator
