@@ -530,6 +530,7 @@ export function createApiRouter(
 
   router.get("/orders", requireAuth, async (req, res, next) => {
     try {
+      await simulator.tick();
       const rows = await db
         .select()
         .from(orders)
@@ -573,6 +574,7 @@ export function createApiRouter(
       res.setHeader("X-Accel-Buffering", "no");
       res.flushHeaders();
 
+      res.write("retry: 5000\n\n");
       res.write(`event: snapshot\ndata: ${JSON.stringify(initial)}\n\n`);
 
       const onEvent = (payload: OrderEventPayload) => {
@@ -654,9 +656,7 @@ export function createApiRouter(
         return;
       }
       const userId = getUserId(req);
-      const protocol = req.protocol || "http";
-      const host = req.get("host") || `127.0.0.1:${config.PORT}`;
-      const mcpUrl = `${protocol}://${host}/mcp`;
+      const mcpUrl = `http://127.0.0.1:${config.PORT}/mcp`;
 
       const wantsStream =
         req.headers.accept?.includes("text/event-stream") || req.query.stream === "true";

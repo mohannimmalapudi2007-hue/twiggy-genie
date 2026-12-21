@@ -11,7 +11,7 @@ import {
   orderEvents,
   restaurants,
 } from "../db/schema.js";
-import { PRICING_CONFIG } from "../config.js";
+import { PRICING_CONFIG, config } from "../config.js";
 import { calculateEtaMinutes, normalizeCity } from "../domain/eta.js";
 import { isRestaurantOpenAt } from "../domain/opening.js";
 import {
@@ -32,6 +32,7 @@ import {
 } from "../domain/types.js";
 import { getUserProfile } from "./auth.js";
 import { getOrCreateCart } from "./cart.js";
+import { catchUpOrderTransitions } from "./simulator.js";
 
 export async function previewOrderService(
   db: Database,
@@ -469,7 +470,13 @@ export async function trackOrderService(db: Database, userId: string, orderId?: 
     throw new DomainError("NOT_FOUND", orderId ? `Order "${orderId}" not found.` : "No orders found.");
   }
 
-  const order = orderRows[0];
+  await catchUpOrderTransitions(db, orderRows[0].id, config.SIM_STEP_SECONDS);
+  const refreshed = await db
+    .select()
+    .from(orders)
+    .where(eq(orders.id, orderRows[0].id))
+    .limit(1);
+  const order = refreshed[0];
   const events = await db
     .select()
     .from(orderEvents)

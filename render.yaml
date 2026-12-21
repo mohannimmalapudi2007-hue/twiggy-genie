@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: pnpm install && pnpm --dir web install && pnpm build && pnpm --dir web build
+    startCommand: pnpm db:migrate && pnpm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: ENFORCE_OPEN_HOURS
+        value: "true"
+      - key: SIM_STEP_SECONDS
+        value: "30"
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_GENERATIVE_AI_API_KEY
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

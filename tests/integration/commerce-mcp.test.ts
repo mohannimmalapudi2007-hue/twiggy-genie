@@ -7,8 +7,8 @@ import { seedDatabase } from "../../scripts/seed.js";
 import { OrderSimulator } from "../../src/services/simulator.js";
 import { MCP_TOOL_NAMES } from "../../src/mcp/stub.js";
 
-import { sql } from "drizzle-orm";
-import { restaurants } from "../../src/db/schema.js";
+import { sql, eq } from "drizzle-orm";
+import { restaurants, orders } from "../../src/db/schema.js";
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 
@@ -197,6 +197,42 @@ describe.skipIf(!hasDb)("Integration: Commerce, MCP, Guardrails & Concurrency (P
 
     const successes = [r1, r2].filter((r) => !r.isError);
     expect(successes.length).toBe(1);
+
+    await client.close();
+  });
+
+  it("catches up overdue order transitions lazily without setInterval (Render Free cold-start safety)", async () => {
+    const { client } = await createEvalClient({
+      diet: "veg",
+      allergens: [],
+      city: "Bengaluru",
+    });
+
+    await client.callTool({ name: "add_to_cart", arguments: { dish_id: "D0001", quantity: 1 } });
+    const preview = await client.callTool({ name: "preview_order", arguments: {} });
+    const { confirmation_id } = preview.structuredContent as { confirmation_id: string };
+    const placed = await client.callTool({ name: "place_order", arguments: { confirmation_id } });
+    const { order_id } = placed.structuredContent as { order_id: string };
+
+    // Simulate Render sleeping for 3 minutes by backdating nextTransitionAt
+    const db = getDb();
+    await db
+      .update(orders)
+      .set({ nextTransitionAt: new Date(Date.now() - 180_000) })
+      .where(eq(orders.id, order_id));
+
+    // Calling track_order lazily catches up PLACED -> ACCEPTED -> PREPARING -> OUT_FOR_DELIVERY -> DELIVERED
+    const tracked = await client.callTool({ name: "track_order", arguments: { order_id } });
+    expect(tracked.isError).toBeFalsy();
+    const tData = tracked.structuredContent as { status: string; timeline: Array<{ status: string }> };
+    expect(tData.status).toBe("DELIVERED");
+    expect(tData.timeline.map((e) => e.status)).toEqual([
+      "PLACED",
+      "ACCEPTED",
+      "PREPARING",
+      "OUT_FOR_DELIVERY",
+      "DELIVERED",
+    ]);
 
     await client.close();
   });

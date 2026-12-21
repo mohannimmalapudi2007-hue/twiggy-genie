@@ -8,6 +8,7 @@ export function OrdersView({ initialOrderId }: { initialOrderId?: string | null 
   const [selected, setSelected] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sseReconnecting, setSseReconnecting] = useState(false);
 
   async function loadOrders() {
     setLoading(true);
@@ -37,6 +38,17 @@ export function OrdersView({ initialOrderId }: { initialOrderId?: string | null 
 
     const es = new EventSource(`/api/orders/${selected.order_id}/events`, {
       withCredentials: true,
+    });
+    es.onopen = () => setSseReconnecting(false);
+    es.onerror = () => setSseReconnecting(true);
+    es.addEventListener("snapshot", (ev) => {
+      try {
+        const snap = JSON.parse((ev as MessageEvent).data) as OrderDetail;
+        setSelected(snap);
+        setSseReconnecting(false);
+      } catch {
+        // ignore
+      }
     });
     es.addEventListener("status", (ev) => {
       try {
@@ -117,6 +129,11 @@ export function OrdersView({ initialOrderId }: { initialOrderId?: string | null 
       <div className="md:col-span-2">
         {error && (
           <div className="mb-4 p-3 rounded-xl bg-[#E8735A]/10 text-[#C8563E] text-sm">{error}</div>
+        )}
+        {sseReconnecting && (
+          <div className="mb-4 p-2.5 rounded-xl bg-[#F4F1EA] text-[#242A26]/75 text-xs">
+            Reconnecting live order stream...
+          </div>
         )}
         {selected ? (
           <div className="bg-white rounded-2xl border border-[#242A26]/10 p-6 space-y-5">

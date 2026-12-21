@@ -43,6 +43,7 @@ const defaultStubVerifier: TokenVerifier = async (token) => {
 
 export function createApp(deps: AppDependencies = {}): express.Express {
   const app = express();
+  app.set("trust proxy", 1);
   app.disable("x-powered-by");
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
