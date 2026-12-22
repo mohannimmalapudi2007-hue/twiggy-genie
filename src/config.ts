@@ -7,7 +7,10 @@ const EnvSchema = z.object({
   DATABASE_URL: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
   GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().min(1).optional(),
   LLM_MODEL: z.string().default("gemini-3.5-flash-lite"),
+  GEMINI_FALLBACK_MODEL: z.string().min(1).optional(),
+  GEMINI_THINKING_LEVEL: z.enum(["minimal", "low", "medium", "high", "xhigh"]).optional(),
   SESSION_SECRET: z.string().min(16).default("dev-session-secret-change-in-production"),
   ENFORCE_OPEN_HOURS: z
     .string()
@@ -29,6 +32,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 }
 
 export const config = loadConfig();
+
+export function getActiveGeminiModel(override?: string): string {
+  return override?.trim() || config.GEMINI_MODEL?.trim() || config.LLM_MODEL;
+}
 
 export const PRICING_CONFIG = {
   gstRate: 0,

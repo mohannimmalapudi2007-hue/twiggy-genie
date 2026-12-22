@@ -319,7 +319,7 @@ async function main() {
 
   const summary = {
     timestamp: new Date().toISOString(),
-    model: process.env.LLM_MODEL ?? "gemini-3.5-flash-lite",
+    model: process.env.GEMINI_MODEL ?? process.env.LLM_MODEL ?? "gemini-3.5-flash-lite",
     totalIntents: results.length,
     passedCount,
     passRate: Number(((passedCount / Math.max(1, results.length)) * 100).toFixed(1)),

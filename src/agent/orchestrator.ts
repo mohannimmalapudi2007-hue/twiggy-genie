@@ -15,7 +15,7 @@ import { generateOpaqueToken, hashSecretToken } from "../domain/order.js";
 import { extractConstraintsFromText, hasActionableFoodSignal } from "./parser.js";
 import { isUnambiguousConsent } from "./consent.js";
 import { withLlmRetry, type LlmCallMeta } from "./llm-client.js";
-import { config } from "../config.js";
+import { config, getActiveGeminiModel } from "../config.js";
 import { logger } from "../logger.js";
 
 export interface ToolTraceEntry {
@@ -60,6 +60,12 @@ export interface AgentTurnResult {
   orderPlaced: Record<string, unknown> | null;
   needsHighValueConfirmation: boolean;
   llmMeta?: LlmCallMeta;
+  usage?: {
+    inputTokens: number;
+    outputTokens: number;
+    reasoningTokens: number;
+  };
+  warnings?: string[];
 }
 
 const SYSTEM_PROMPT = `You are Genie, Twiggy's helpful food ordering assistant.
@@ -140,8 +146,12 @@ export async function runGenieTurn(params: {
   message: string;
   conversationId?: string;
   confirmAction?: boolean;
+  model?: string;
+  thinkingLevel?: "minimal" | "low" | "medium" | "high" | "xhigh";
 }): Promise<AgentTurnResult> {
   const { db, userId, mcpUrl, message, confirmAction } = params;
+  const activeModel = getActiveGeminiModel(params.model);
+  const thinkingLevel = params.thinkingLevel ?? config.GEMINI_THINKING_LEVEL;
   const startMs = Date.now();
 
   // Load or create conversation
@@ -453,16 +463,65 @@ export async function runGenieTurn(params: {
       });
     }
 
-    const { value: result, meta: llmMeta } = await withLlmRetry(config.LLM_MODEL, () =>
-      generateText({
-        model: google(config.LLM_MODEL),
-        system: SYSTEM_PROMPT,
-        messages: historyMessages,
-        tools: modelTools,
-        stopWhen: stepCountIs(10),
-        maxRetries: 0,
-      })
+    const providerOptions = thinkingLevel
+      ? { google: { thinkingConfig: { thinkingLevel } } }
+      : undefined;
+
+    const invokeModel = (modelId: string) =>
+      withLlmRetry(modelId, () =>
+        generateText({
+          model: google(modelId),
+          system: SYSTEM_PROMPT,
+          messages: historyMessages,
+          tools: modelTools,
+          stopWhen: stepCountIs(10),
+          maxRetries: 0,
+          abortSignal: AbortSignal.timeout(45_000),
+          ...(providerOptions ? { providerOptions } : {}),
+        })
+      );
+
+    let result: Awaited<ReturnType<typeof generateText>>;
+    let llmMeta: LlmCallMeta;
+    try {
+      const primary = await invokeModel(activeModel);
+      result = primary.value;
+      llmMeta = primary.meta;
+    } catch (primaryErr) {
+      const fallbackModel = config.GEMINI_FALLBACK_MODEL?.trim();
+      const canFallback =
+        Boolean(fallbackModel) &&
+        fallbackModel !== activeModel &&
+        trace.every((t) => t.tool !== "add_to_cart" && t.tool !== "preview_order" && t.tool !== "cancel_order");
+      if (!canFallback || !fallbackModel) {
+        throw primaryErr;
+      }
+      logger.warn(
+        { primaryModel: activeModel, fallbackModel, err: primaryErr },
+        "Primary Gemini model failed; invoking configured fallback model"
+      );
+      const fb = await invokeModel(fallbackModel);
+      result = fb.value;
+      llmMeta = {
+        ...fb.meta,
+        fallbackUsed: true,
+        primaryModel: activeModel,
+      };
+    }
+
+    const warningMessages = (result.warnings ?? []).map((w) =>
+      "message" in w && typeof w.message === "string" ? w.message : JSON.stringify(w)
     );
+    if (warningMessages.some((w) => /skip_thought_signature_validator|thoughtSignature/i.test(w))) {
+      logger.warn(
+        { model: llmMeta.model, warnings: warningMessages },
+        "AI SDK emitted thoughtSignature warning"
+      );
+    }
+
+    const inputTokens = result.usage?.inputTokens ?? 0;
+    const outputTokens = result.usage?.outputTokens ?? 0;
+    const reasoningTokens = result.usage?.outputTokenDetails?.reasoningTokens ?? 0;
 
     const reply = result.text || "I checked your request. Let me know how you'd like to proceed.";
     const latencyMs = Date.now() - startMs;
@@ -471,10 +530,10 @@ export async function runGenieTurn(params: {
       id: crypto.randomUUID(),
       userId,
       conversationId: convId,
-      model: config.LLM_MODEL,
+      model: llmMeta.model,
       toolCalls: trace.length,
-      inputTokens: result.usage?.inputTokens ?? 0,
-      outputTokens: result.usage?.outputTokens ?? 0,
+      inputTokens,
+      outputTokens,
       latencyMs,
     });
 
@@ -488,10 +547,12 @@ export async function runGenieTurn(params: {
       orderPlaced: null,
       needsHighValueConfirmation: false,
       llmMeta,
+      usage: { inputTokens, outputTokens, reasoningTokens },
+      warnings: warningMessages,
     };
   } catch (err) {
     const llmMeta = (err as { llmMeta?: LlmCallMeta }).llmMeta ?? {
-      model: config.LLM_MODEL,
+      model: activeModel,
       attempts: 1,
       retries: 0,
       recovered: false,

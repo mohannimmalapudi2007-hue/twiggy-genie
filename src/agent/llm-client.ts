@@ -18,6 +18,8 @@ export interface LlmCallMeta {
   totalWaitMs: number;
   errorKind?: LlmErrorKind;
   errorReason?: string;
+  fallbackUsed?: boolean;
+  primaryModel?: string;
 }
 
 interface ErrorLike {
@@ -155,7 +157,7 @@ export function classifyLlmError(err: unknown): ClassifiedLlmError {
   }
 
   if (
-    /ECONNRESET|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|UND_ERR_CONNECT_TIMEOUT|UND_ERR_HEADERS_TIMEOUT|fetch failed|timeout|rate limit|too many requests|service unavailable|overloaded/i.test(
+    /ECONNRESET|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|UND_ERR_CONNECT_TIMEOUT|UND_ERR_HEADERS_TIMEOUT|TimeoutError|AbortError|fetch failed|timeout|timed out|rate limit|too many requests|service unavailable|overloaded/i.test(
       combinedText
     )
   ) {
