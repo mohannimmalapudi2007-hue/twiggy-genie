@@ -287,4 +287,35 @@ describe.skipIf(!hasDb)("Integration: Commerce, MCP, Guardrails & Concurrency (P
     await jainClient.close();
     await otherClient.close();
   });
+
+  it("rejects stale confirmation after cart change and prevents duplicate orders on repeated approval", async () => {
+    const { client } = await createEvalClient({
+      diet: "veg",
+      allergens: [],
+      city: "Bengaluru",
+    });
+
+    // Add 1 item and preview
+    await client.callTool({ name: "add_to_cart", arguments: { dish_id: "D0001", quantity: 1 } });
+    const p1 = await client.callTool({ name: "preview_order", arguments: {} });
+    const c1 = (p1.structuredContent as { confirmation_id: string }).confirmation_id;
+
+    // Modify cart to qty 2 ("make it two") — invalidates c1
+    await client.callTool({ name: "add_to_cart", arguments: { dish_id: "D0001", quantity: 2, mode: "set" } });
+    const staleTry = await client.callTool({ name: "place_order", arguments: { confirmation_id: c1 } });
+    expect(staleTry.isError).toBe(true);
+
+    // Fresh preview matches qty 2
+    const p2 = await client.callTool({ name: "preview_order", arguments: {} });
+    const p2Data = p2.structuredContent as { confirmation_id: string; total: number };
+    expect(p2Data.total).toBe(686);
+
+    // First approval places order; repeated approval is rejected
+    const okPlace = await client.callTool({ name: "place_order", arguments: { confirmation_id: p2Data.confirmation_id } });
+    expect(okPlace.isError).toBeFalsy();
+    const repeatPlace = await client.callTool({ name: "place_order", arguments: { confirmation_id: p2Data.confirmation_id } });
+    expect(repeatPlace.isError).toBe(true);
+
+    await client.close();
+  });
 });

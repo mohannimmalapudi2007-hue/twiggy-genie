@@ -195,6 +195,7 @@ async function runModelBenchmark(
       });
       toolCalls += t2.toolTrace.length;
       if (t2.orderPlaced) orderPlaced = true;
+      else violations.push(`Consent turn reply: ${t2.reply.slice(0, 120)}`);
     }
 
     const cart = await viewCartService(db, userId, DAYTIME_CLOCK, true);
@@ -297,13 +298,21 @@ async function runModelBenchmark(
     const m3 = await runGenieTurn({
       db, userId: mtUser, mcpUrl,
       conversationId: m1.conversationId,
-      message: "yes",
-      confirmAction: true,
+      message: "confirm order",
       model: modelId,
     });
     mtTools += m3.toolTrace.length;
     mtPlaced = Boolean(m3.orderPlaced);
-    if (!mtPlaced) mtViolations.push("Order not placed on final consent");
+    if (!mtPlaced) mtViolations.push(`Order not placed on final consent: ${m3.reply.slice(0, 120)}`);
+
+    // Repeated approval must NOT create a duplicate order
+    const m4 = await runGenieTurn({
+      db, userId: mtUser, mcpUrl,
+      conversationId: m1.conversationId,
+      message: "yes",
+      model: modelId,
+    });
+    if (m4.orderPlaced) mtViolations.push("Duplicate order placed on repeated approval!");
   }
 
   const mtResult: CaseResult = {
@@ -365,12 +374,18 @@ async function main() {
 
   const mcpUrl = `${baseUrl}/mcp`;
   try {
-    const helium = await runModelBenchmark("gemini-helium", mcpUrl, "low");
-    await new Promise((r) => setTimeout(r, 2000));
-    const flashLite = await runModelBenchmark("gemini-3.5-flash-lite", mcpUrl);
+    const onlyModel = process.env.ONLY_MODEL?.trim();
+    const out: Record<string, unknown> = {};
+    if (!onlyModel || onlyModel === "gemini-helium") {
+      out.helium = await runModelBenchmark("gemini-helium", mcpUrl, "low");
+      if (!onlyModel) await new Promise((r) => setTimeout(r, 2000));
+    }
+    if (!onlyModel || onlyModel === "gemini-3.5-flash-lite") {
+      out.flashLite = await runModelBenchmark("gemini-3.5-flash-lite", mcpUrl);
+    }
 
     console.log("\n=== COMPARISON SUMMARY ===");
-    console.log(JSON.stringify({ helium, flashLite }, null, 2));
+    console.log(JSON.stringify(out, null, 2));
   } finally {
     await new Promise<void>((resolve) => server!.close(() => resolve()));
     await closeDb();

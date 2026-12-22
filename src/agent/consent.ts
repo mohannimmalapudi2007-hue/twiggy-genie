@@ -8,6 +8,8 @@ const EXACT_YES_PHRASES = new Set([
   "okay",
   "confirm",
   "confirmed",
+  "confirm order",
+  "confirm the order",
   "place it",
   "place order",
   "place the order",

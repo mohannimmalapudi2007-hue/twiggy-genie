@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { extractConstraintsFromText, hasActionableFoodSignal } from "../../src/agent/parser.js";
 import { isUnambiguousConsent } from "../../src/agent/consent.js";
+import { AsyncMutex } from "../../src/agent/orchestrator.js";
 
 describe("Agent: Deterministic Constraint Parser", () => {
   it("extracts English and Hinglish allergens, budget, and diet", () => {
@@ -29,6 +30,8 @@ describe("Agent: Consent Gate", () => {
   it("accepts unambiguous English and Hinglish consent", () => {
     expect(isUnambiguousConsent("yes")).toBe(true);
     expect(isUnambiguousConsent("Confirm!")).toBe(true);
+    expect(isUnambiguousConsent("confirm order")).toBe(true);
+    expect(isUnambiguousConsent("confirm the order")).toBe(true);
     expect(isUnambiguousConsent("place it")).toBe(true);
     expect(isUnambiguousConsent("haan")).toBe(true);
     expect(isUnambiguousConsent("kar do")).toBe(true);
@@ -55,5 +58,29 @@ describe("Agent: Vague-Request Pre-Tool Guard", () => {
     expect(hasActionableFoodSignal("Something spicy under ₹300", { hasCartItems: false, hasPriorTurns: false })).toBe(true);
     expect(hasActionableFoodSignal("Order vegetarian paneer biryani", { hasCartItems: false, hasPriorTurns: false })).toBe(true);
     expect(hasActionableFoodSignal("Make it two", { hasCartItems: true, hasPriorTurns: true })).toBe(true);
+  });
+});
+
+describe("Agent: AsyncMutex Tool Serialization", () => {
+  it("executes concurrent tool calls strictly sequentially in FIFO order", async () => {
+    const mutex = new AsyncMutex();
+    const events: string[] = [];
+
+    const p1 = mutex.run(async () => {
+      events.push("add:start");
+      await new Promise((r) => setTimeout(r, 30));
+      events.push("add:end");
+      return "added";
+    });
+    const p2 = mutex.run(async () => {
+      events.push("preview:start");
+      await new Promise((r) => setTimeout(r, 10));
+      events.push("preview:end");
+      return "previewed";
+    });
+
+    const results = await Promise.all([p1, p2]);
+    expect(results).toEqual(["added", "previewed"]);
+    expect(events).toEqual(["add:start", "add:end", "preview:start", "preview:end"]);
   });
 });
