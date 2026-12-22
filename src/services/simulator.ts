@@ -4,7 +4,7 @@ import { and, eq, isNotNull, lte } from "drizzle-orm";
 import type { Database } from "../db/index.js";
 import { orders, orderEvents } from "../db/schema.js";
 import { nextOrderStatus } from "../domain/order.js";
-import type { OrderStatus } from "../domain/types.js";
+import { systemClock, type Clock, type OrderStatus } from "../domain/types.js";
 import { logger } from "../logger.js";
 
 export interface OrderEventPayload {
@@ -32,10 +32,11 @@ export async function catchUpOrderTransitions(
   db: Database,
   orderId: string,
   stepSeconds = 30,
-  emitter?: EventEmitter
+  emitter?: EventEmitter,
+  clock: Clock = systemClock
 ): Promise<number> {
   let advanced = 0;
-  const now = new Date();
+  const now = clock.now();
 
   for (let i = 0; i < 5; i++) {
     const rows = await db

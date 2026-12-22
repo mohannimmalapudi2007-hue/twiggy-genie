@@ -495,7 +495,7 @@ export function createTwiggyMcpHandler(
       async (args) => {
         try {
           const uid = requireUserId();
-          const res = await trackOrderService(db, uid, args.order_id);
+          const res = await trackOrderService(db, uid, args.order_id, clock);
           return {
             content: [
               {

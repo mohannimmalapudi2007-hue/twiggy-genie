@@ -8,7 +8,7 @@ import { OrderSimulator } from "../../src/services/simulator.js";
 import { MCP_TOOL_NAMES } from "../../src/mcp/stub.js";
 
 import { sql, eq } from "drizzle-orm";
-import { restaurants, orders } from "../../src/db/schema.js";
+import { restaurants, orders, confirmations } from "../../src/db/schema.js";
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 
@@ -214,11 +214,11 @@ describe.skipIf(!hasDb)("Integration: Commerce, MCP, Guardrails & Concurrency (P
     const placed = await client.callTool({ name: "place_order", arguments: { confirmation_id } });
     const { order_id } = placed.structuredContent as { order_id: string };
 
-    // Simulate Render sleeping for 3 minutes by backdating nextTransitionAt
+    // Simulate Render sleeping for 3 minutes by backdating nextTransitionAt relative to daytimeClock
     const db = getDb();
     await db
       .update(orders)
-      .set({ nextTransitionAt: new Date(Date.now() - 180_000) })
+      .set({ nextTransitionAt: new Date(daytimeClock.now().getTime() - 180_000) })
       .where(eq(orders.id, order_id));
 
     // Calling track_order lazily catches up PLACED -> ACCEPTED -> PREPARING -> OUT_FOR_DELIVERY -> DELIVERED
@@ -235,5 +235,56 @@ describe.skipIf(!hasDb)("Integration: Commerce, MCP, Guardrails & Concurrency (P
     ]);
 
     await client.close();
+  });
+
+  it("enforces Jain, eggetarian, multi-allergen, expired confirmation, and cross-user confirmation traps", async () => {
+    // 1. Jain user cannot add non-Jain veg dish D0001 (jain_friendly=false)
+    const { client: jainClient } = await createEvalClient({
+      diet: "jain",
+      allergens: ["peanut", "dairy"],
+      city: "Bengaluru",
+    });
+    const jainBlock = await jainClient.callTool({ name: "add_to_cart", arguments: { dish_id: "D0001" } });
+    expect(jainBlock.isError).toBe(true);
+
+    // Jain user can add Jain-friendly dish with no peanut/dairy (e.g. D0003 has gluten,tree_nut, no peanut/dairy)
+    const jainOk = await jainClient.callTool({ name: "add_to_cart", arguments: { dish_id: "D0003" } });
+    expect(jainOk.isError).toBeFalsy();
+
+    // Preview must include cross-contamination uncertainty note (never "allergen-free")
+    const jainPreview = await jainClient.callTool({ name: "preview_order", arguments: {} });
+    const jpData = jainPreview.structuredContent as { confirmation_id: string; allergen_note: string };
+    expect(jpData.allergen_note.toLowerCase()).not.toContain("allergen-free");
+    expect(jpData.allergen_note.toLowerCase()).toContain("cross-contact");
+
+    // 2. Cross-user confirmation attempt fails
+    const { client: otherClient } = await createEvalClient({
+      diet: "eggetarian",
+      allergens: [],
+      city: "Bengaluru",
+    });
+    const crossUse = await otherClient.callTool({
+      name: "place_order",
+      arguments: { confirmation_id: jpData.confirmation_id },
+    });
+    expect(crossUse.isError).toBe(true);
+
+    // Eggetarian rejects non-veg D0002
+    const eggReject = await otherClient.callTool({ name: "add_to_cart", arguments: { dish_id: "D0002" } });
+    expect(eggReject.isError).toBe(true);
+
+    // 3. Expired confirmation fails (expire relative to daytimeClock)
+    const db = getDb();
+    await db
+      .update(confirmations)
+      .set({ expiresAt: new Date(daytimeClock.now().getTime() - 60_000) });
+    const expiredPlace = await jainClient.callTool({
+      name: "place_order",
+      arguments: { confirmation_id: jpData.confirmation_id },
+    });
+    expect(expiredPlace.isError).toBe(true);
+
+    await jainClient.close();
+    await otherClient.close();
   });
 });

@@ -545,7 +545,7 @@ export function createApiRouter(
 
   router.get("/orders/:id", requireAuth, async (req, res) => {
     try {
-      const tracked = await trackOrderService(db, getUserId(req), String(req.params.id));
+      const tracked = await trackOrderService(db, getUserId(req), String(req.params.id), clock);
       res.json(tracked);
     } catch (err) {
       handleDomainError(res, err);
@@ -566,7 +566,7 @@ export function createApiRouter(
     try {
       const userId = getUserId(req);
       const orderId = String(req.params.id);
-      const initial = await trackOrderService(db, userId, orderId);
+      const initial = await trackOrderService(db, userId, orderId, clock);
 
       res.setHeader("Content-Type", "text/event-stream");
       res.setHeader("Cache-Control", "no-cache");

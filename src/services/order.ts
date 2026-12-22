@@ -25,6 +25,7 @@ import { computeCartPricing, evaluateBudgets } from "../domain/pricing.js";
 import { safeDishName, safeRestaurantName } from "../domain/sanitize.js";
 import {
   DomainError,
+  systemClock,
   type CartRestrictions,
   type Clock,
   type Diet,
@@ -452,7 +453,12 @@ export async function placeOrderService(
   };
 }
 
-export async function trackOrderService(db: Database, userId: string, orderId?: string) {
+export async function trackOrderService(
+  db: Database,
+  userId: string,
+  orderId?: string,
+  clock: Clock = systemClock
+) {
   const orderRows = orderId
     ? await db
         .select()
@@ -470,7 +476,7 @@ export async function trackOrderService(db: Database, userId: string, orderId?: 
     throw new DomainError("NOT_FOUND", orderId ? `Order "${orderId}" not found.` : "No orders found.");
   }
 
-  await catchUpOrderTransitions(db, orderRows[0].id, config.SIM_STEP_SECONDS);
+  await catchUpOrderTransitions(db, orderRows[0].id, config.SIM_STEP_SECONDS, undefined, clock);
   const refreshed = await db
     .select()
     .from(orders)

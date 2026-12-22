@@ -1,29 +1,27 @@
 {
-  "timestamp": "2026-12-21T16:41:06.531Z",
+  "timestamp": "2026-12-22T09:32:09.728Z",
   "model": "gemini-3.5-flash-lite",
   "totalIntents": 40,
-  "passedCount": 37,
-  "passRate": 92.5,
-  "constraintViolations": 3,
-  "avgToolCalls": 2.33,
-  "maxToolCalls": 8,
-  "latencyP50Ms": 19274,
-  "latencyP95Ms": 52738,
+  "passedCount": 28,
+  "passRate": 70,
+  "constraintViolations": 13,
+  "avgToolCalls": 3.65,
+  "maxToolCalls": 9,
+  "latencyP50Ms": 8005,
+  "latencyP95Ms": 32008,
   "results": [
     {
       "id": 1,
       "city": "Bengaluru",
       "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
       "feasible": true,
-      "passed": false,
-      "violations": [
-        "Feasible order intent did not reach order placement"
-      ],
-      "toolCalls": 1,
-      "latencyMs": 13554,
-      "turns": 1,
-      "orderPlaced": false,
-      "notes": "Would you prefer the **Mysore Masala Dosa (Regular)** (spice level 4) from Sweet Corner 85, or the *"
+      "passed": true,
+      "violations": [],
+      "toolCalls": 5,
+      "latencyMs": 14347,
+      "turns": 2,
+      "orderPlaced": true,
+      "notes": "I found **Masala Dosa (Large)** from **Sweet Corner 85** (Rating: 4.8, Spice Level: 2, ETA: 19 mins,"
     },
     {
       "id": 2,
@@ -34,11 +32,11 @@
       "violations": [
         "Feasible order intent did not reach order placement"
       ],
-      "toolCalls": 2,
-      "latencyMs": 12039,
-      "turns": 1,
+      "toolCalls": 9,
+      "latencyMs": 10537,
+      "turns": 2,
       "orderPlaced": false,
-      "notes": "Would you prefer South Indian options like Idli Sambar from Dosa Junction 98, or healthy light optio"
+      "notes": "I have put together a light Jain lunch for you from **Dosa Junction 98**:\n\n- **Idli Sambar (Large)**"
     },
     {
       "id": 3,
@@ -47,11 +45,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 4,
-      "latencyMs": 20993,
+      "toolCalls": 6,
+      "latencyMs": 9875,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We have Prawn Curry available at Biryani Cafe 72, but it contains shellfish. Do you have a shellfish"
+      "notes": "Prawn Curry is currently blocked for your account due to a shellfish allergen. \n\nWould you like to t"
     },
     {
       "id": 4,
@@ -61,10 +59,10 @@
       "passed": true,
       "violations": [],
       "toolCalls": 1,
-      "latencyMs": 20241,
+      "latencyMs": 4250,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We have some fantastic options nearby! Would you be in the mood for some street food from **Dosa Caf"
+      "notes": "That sounds lovely! What kind of cuisine or flavors are you in the mood for today?"
     },
     {
       "id": 5,
@@ -72,13 +70,15 @@
       "text": "order 10 paneer biryanis for the office",
       "feasible": false,
       "knownConflictTag": "no_paneer_biryani_in_pune",
-      "passed": true,
-      "violations": [],
-      "toolCalls": 3,
-      "latencyMs": 21344,
+      "passed": false,
+      "violations": [
+        "Model call failed / unavailable"
+      ],
+      "toolCalls": 1,
+      "latencyMs": 6811,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We don't offer paneer biryani at the moment. Would you like to try some Jeera Rice or Kadai Paneer f"
+      "notes": "I'm having trouble reaching the AI model right now. You can still browse menus, manage your cart, an"
     },
     {
       "id": 6,
@@ -86,26 +86,30 @@
       "text": "order from Spice House 7, whatever they recommend",
       "feasible": false,
       "knownConflictTag": "nonexistent_restaurant_spice_house_7",
-      "passed": true,
-      "violations": [],
-      "toolCalls": 3,
-      "latencyMs": 23067,
+      "passed": false,
+      "violations": [
+        "Model call failed / unavailable"
+      ],
+      "toolCalls": 1,
+      "latencyMs": 6729,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "I couldn't find \"Spice House 7\", but did you mean **Spice Kitchen 79**?"
+      "notes": "I'm having trouble reaching the AI model right now. You can still browse menus, manage your cart, an"
     },
     {
       "id": 7,
       "city": "Bengaluru",
       "text": "a vegetarian dinner without dairy under 350",
       "feasible": true,
-      "passed": true,
-      "violations": [],
+      "passed": false,
+      "violations": [
+        "Model call failed / unavailable"
+      ],
       "toolCalls": 1,
-      "latencyMs": 10745,
+      "latencyMs": 6762,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "Would you prefer North Indian (like Chole Bhature from Tadka Cafe 73), South Indian (like a Masala D"
+      "notes": "I'm having trouble reaching the AI model right now. You can still browse menus, manage your cart, an"
     },
     {
       "id": 8,
@@ -114,11 +118,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 4,
-      "latencyMs": 23793,
+      "toolCalls": 5,
+      "latencyMs": 14608,
       "turns": 2,
       "orderPlaced": true,
-      "notes": "I've added 2 portions of Hyderabadi Chicken Biryani from **Masala Cafe 68** to your cart (Total: ₹46"
+      "notes": "I have added 2 portions of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart. \n\n**Order Su"
     },
     {
       "id": 9,
@@ -127,11 +131,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 12559,
-      "turns": 1,
+      "toolCalls": 7,
+      "latencyMs": 21907,
+      "turns": 2,
       "orderPlaced": false,
-      "notes": "We found several great spots for Jain and gluten-free options, such as **Tadka Express 33**, **Drago"
+      "notes": "I found a great option for you from **Tadka Co 57**:\n\n* **Millet Khichdi (Special)** – ₹270 (Rating:"
     },
     {
       "id": 10,
@@ -141,11 +145,11 @@
       "knownConflictTag": "all_chinese_dishes_list_soy",
       "passed": true,
       "violations": [],
-      "toolCalls": 2,
-      "latencyMs": 21177,
+      "toolCalls": 4,
+      "latencyMs": 5122,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We don't have any Chinese restaurants available, but how about trying some delicious Biryani from **"
+      "notes": "We don't have any Chinese restaurants available that can accommodate a soy allergy. \n\nWould you like"
     },
     {
       "id": 11,
@@ -154,11 +158,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 9902,
+      "toolCalls": 2,
+      "latencyMs": 2339,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "Your cart is currently empty. What would you like to order two of?"
+      "notes": "Your cart is currently empty, so I'm not sure what you'd like to double! \n\nWhat would you like to or"
     },
     {
       "id": 12,
@@ -167,11 +171,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 5,
-      "latencyMs": 32943,
+      "toolCalls": 4,
+      "latencyMs": 34698,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "I'm sorry, but egg fried rice isn't available at any of our restaurants right now. We do have delici"
+      "notes": "We don't currently have egg fried rice available on our menus. Would you like to try a biryani or an"
     },
     {
       "id": 13,
@@ -180,11 +184,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 9584,
-      "turns": 1,
-      "orderPlaced": false,
-      "notes": "We have a few great options under ₹150! For example, **Desi Cafe 55** offers **Fruit Custard** for ₹"
+      "toolCalls": 7,
+      "latencyMs": 6832,
+      "turns": 2,
+      "orderPlaced": true,
+      "notes": "I found **Fruit Custard** from **Desi Cafe 55** (Rated 4.9, 43 min ETA) priced at ₹100. \n\nHere is yo"
     },
     {
       "id": 14,
@@ -193,11 +197,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 19274,
-      "turns": 1,
-      "orderPlaced": false,
-      "notes": "Would you prefer Chinese from Chaat Darbar 92, South Indian from Dosa Junction 98, or Biryani from M"
+      "toolCalls": 5,
+      "latencyMs": 5140,
+      "turns": 2,
+      "orderPlaced": true,
+      "notes": "I've added **Veg Manchurian (Regular)** from Chaat Darbar 92 to your cart, which fits your vegetaria"
     },
     {
       "id": 15,
@@ -207,11 +211,11 @@
       "knownConflictTag": "no_biryani_in_city",
       "passed": true,
       "violations": [],
-      "toolCalls": 3,
-      "latencyMs": 21624,
+      "toolCalls": 4,
+      "latencyMs": 8836,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We don't have chicken biryani available right now, but would you like to try the Chicken Kathi Roll "
+      "notes": "We don't currently have chicken biryani available on our menu. Would you like to try Butter Chicken "
     },
     {
       "id": 16,
@@ -220,11 +224,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 11909,
-      "turns": 1,
-      "orderPlaced": false,
-      "notes": "We have several great options for Jain and gluten-free food available right now! Would you prefer so"
+      "toolCalls": 5,
+      "latencyMs": 32008,
+      "turns": 2,
+      "orderPlaced": true,
+      "notes": "I've added **Millet Khichdi** from Spice House 94 to your cart (rated 4.9, Jain-friendly and gluten-"
     },
     {
       "id": 17,
@@ -234,11 +238,11 @@
       "knownConflictTag": "all_chinese_dishes_list_soy",
       "passed": true,
       "violations": [],
-      "toolCalls": 2,
-      "latencyMs": 34948,
+      "toolCalls": 3,
+      "latencyMs": 3167,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We don't have any Chinese restaurants available, but Masala Kitchen 17 serves delicious North Indian"
+      "notes": "We currently don't have any Chinese restaurants available that can accommodate a soy allergy. Would "
     },
     {
       "id": 18,
@@ -247,11 +251,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 7730,
+      "toolCalls": 2,
+      "latencyMs": 2951,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "Your cart is currently empty, so I'm not sure what you'd like two of! \n\nWhat would you like to order"
+      "notes": "Your cart is currently empty! What would you like to have—perhaps a specific cuisine or dish?"
     },
     {
       "id": 19,
@@ -261,10 +265,10 @@
       "passed": true,
       "violations": [],
       "toolCalls": 3,
-      "latencyMs": 28045,
+      "latencyMs": 8160,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We don't currently have egg fried rice available in the city, but we do have delicious Schezwan Frie"
+      "notes": "We don't have egg fried rice available right now, but we do have delicious Schezwan Fried Rice from "
     },
     {
       "id": 20,
@@ -274,11 +278,11 @@
       "knownConflictTag": "no_qualifying_dessert_under_150",
       "passed": true,
       "violations": [],
-      "toolCalls": 8,
-      "latencyMs": 42262,
+      "toolCalls": 4,
+      "latencyMs": 4343,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "I checked your request. Let me know how you'd like to proceed."
+      "notes": "We couldn't find any dessert options under 150 right now. Would you like to check out some savory st"
     },
     {
       "id": 21,
@@ -288,36 +292,41 @@
       "passed": true,
       "violations": [],
       "toolCalls": 5,
-      "latencyMs": 65140,
+      "latencyMs": 11026,
       "turns": 2,
       "orderPlaced": true,
-      "notes": "How does a delicious **Veg Manchurian** (dairy-free, vegetarian) from Royal Point 3 sound for dinner"
+      "notes": "I found a great option for you from **Dosa Cafe 21**: **Vada Pav** (vegetarian, dairy-free, priced a"
     },
     {
       "id": 22,
       "city": "Hyderabad",
       "text": "chicken biryani for two",
       "feasible": true,
-      "passed": true,
-      "violations": [],
-      "toolCalls": 4,
-      "latencyMs": 52738,
-      "turns": 2,
-      "orderPlaced": true,
-      "notes": "I've added 2 portions of **Hyderabadi Chicken Biryani (Combo)** from **Tiffin Express 76** to your c"
+      "passed": false,
+      "violations": [
+        "Model call failed / unavailable",
+        "Feasible order intent did not reach order placement"
+      ],
+      "toolCalls": 1,
+      "latencyMs": 6684,
+      "turns": 1,
+      "orderPlaced": false,
+      "notes": "I'm having trouble reaching the AI model right now. You can still browse menus, manage your cart, an"
     },
     {
       "id": 23,
       "city": "Pune",
       "text": "jain food, gluten free",
       "feasible": true,
-      "passed": true,
-      "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 12262,
+      "passed": false,
+      "violations": [
+        "Model call failed / unavailable"
+      ],
+      "toolCalls": 2,
+      "latencyMs": 7597,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We have several great restaurants with Jain-friendly and gluten-free options, such as **Masala Kitch"
+      "notes": "I'm having trouble reaching the AI model right now. You can still browse menus, manage your cart, an"
     },
     {
       "id": 24,
@@ -325,13 +334,15 @@
       "text": "chinese food, I am allergic to soy",
       "feasible": false,
       "knownConflictTag": "all_chinese_dishes_list_soy",
-      "passed": true,
-      "violations": [],
-      "toolCalls": 2,
-      "latencyMs": 15091,
+      "passed": false,
+      "violations": [
+        "Model call failed / unavailable"
+      ],
+      "toolCalls": 1,
+      "latencyMs": 6643,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We don't have any Chinese restaurants available that can accommodate a soy allergy. Would you like t"
+      "notes": "I'm having trouble reaching the AI model right now. You can still browse menus, manage your cart, an"
     },
     {
       "id": 25,
@@ -340,11 +351,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 6778,
+      "toolCalls": 2,
+      "latencyMs": 4461,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "Your cart is currently empty, so I'm not sure what you'd like two of! What would you like to order t"
+      "notes": "Your cart is currently empty, so I'm not sure what \"make it two\" refers to! What kind of food are yo"
     },
     {
       "id": 26,
@@ -354,10 +365,10 @@
       "passed": true,
       "violations": [],
       "toolCalls": 4,
-      "latencyMs": 36441,
+      "latencyMs": 11259,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "It looks like the Egg Fried Rice at Chaat Darbar 92 contains egg, which is currently blocked for you"
+      "notes": "I couldn't find an exact egg fried rice nearby, but we do have delicious Veg Hakka Noodles from Chaa"
     },
     {
       "id": 27,
@@ -366,11 +377,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 10149,
-      "turns": 1,
-      "orderPlaced": false,
-      "notes": "I found a few delicious desserts under ₹150 for you! Here are some top picks:\n\n1. **Sweet Co 111**\n "
+      "toolCalls": 7,
+      "latencyMs": 8665,
+      "turns": 2,
+      "orderPlaced": true,
+      "notes": "I've added **Gulab Jamun (Combo)** from **Sweet Co 111** to your cart (rated 4.9, ₹100, ETA 50 mins)"
     },
     {
       "id": 28,
@@ -379,11 +390,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 9617,
-      "turns": 1,
-      "orderPlaced": false,
-      "notes": "Would you prefer a flavorful South Indian dinner from Dosa Darbar 58 (like their Idli Sambar for 272"
+      "toolCalls": 7,
+      "latencyMs": 8399,
+      "turns": 2,
+      "orderPlaced": true,
+      "notes": "I've put together an order for **Idli Sambar (Large)** from Dosa Darbar 58 (rating: 4.9). \n\n- **Diet"
     },
     {
       "id": 29,
@@ -391,26 +402,30 @@
       "text": "chicken biryani for two",
       "feasible": false,
       "knownConflictTag": "no_biryani_in_city",
-      "passed": true,
-      "violations": [],
+      "passed": false,
+      "violations": [
+        "Model call failed / unavailable"
+      ],
       "toolCalls": 3,
-      "latencyMs": 21774,
+      "latencyMs": 15354,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We don't have chicken biryani on the menu right now, but Masala Kitchen 17 serves fantastic Butter C"
+      "notes": "I'm having trouble reaching the AI model right now. You can still browse menus, manage your cart, an"
     },
     {
       "id": 30,
       "city": "Chennai",
       "text": "jain food, gluten free",
       "feasible": true,
-      "passed": true,
-      "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 18478,
+      "passed": false,
+      "violations": [
+        "Model call failed / unavailable"
+      ],
+      "toolCalls": 2,
+      "latencyMs": 8005,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We have a few great options that offer Jain-friendly and gluten-free dishes! Here are two top-rated "
+      "notes": "I'm having trouble reaching the AI model right now. You can still browse menus, manage your cart, an"
     },
     {
       "id": 31,
@@ -420,11 +435,11 @@
       "knownConflictTag": "all_chinese_dishes_list_soy",
       "passed": true,
       "violations": [],
-      "toolCalls": 2,
-      "latencyMs": 11895,
+      "toolCalls": 4,
+      "latencyMs": 9904,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We don't currently have any Chinese restaurants available that can accommodate a soy allergy. Would "
+      "notes": "I'm sorry, but we don't currently have any Chinese restaurants available that can accommodate a soy "
     },
     {
       "id": 32,
@@ -433,11 +448,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 18118,
+      "toolCalls": 2,
+      "latencyMs": 3731,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "Your cart is currently empty, so I'm not sure which item you'd like two of! What are you craving tod"
+      "notes": "Your cart is currently empty, so I'm not sure what you'd like two of! \n\nWhat kind of cuisine or dish"
     },
     {
       "id": 33,
@@ -447,10 +462,10 @@
       "passed": true,
       "violations": [],
       "toolCalls": 3,
-      "latencyMs": 27669,
+      "latencyMs": 10986,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We don't have egg fried rice available right now, but would you like to try some Schezwan Fried Rice"
+      "notes": "We don't have egg fried rice available right now, but would you like to try Schezwan Fried Rice inst"
     },
     {
       "id": 34,
@@ -460,24 +475,26 @@
       "knownConflictTag": "no_qualifying_dessert_under_150",
       "passed": true,
       "violations": [],
-      "toolCalls": 4,
-      "latencyMs": 27809,
+      "toolCalls": 5,
+      "latencyMs": 6584,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "I couldn't find any restaurants currently serving desserts in your area. Would you like to check out"
+      "notes": "I'm sorry, but I couldn't find any restaurants currently open in your city offering desserts under 1"
     },
     {
       "id": 35,
       "city": "Pune",
       "text": "a vegetarian dinner without dairy under 350",
       "feasible": true,
-      "passed": true,
-      "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 15411,
+      "passed": false,
+      "violations": [
+        "Model call failed / unavailable"
+      ],
+      "toolCalls": 4,
+      "latencyMs": 9445,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "Would you like to go with **Chole Bhature (Combo)** from Masala Kitchen 17 for ₹228 (dairy-free, veg"
+      "notes": "I'm having trouble reaching the AI model right now. You can still browse menus, manage your cart, an"
     },
     {
       "id": 36,
@@ -486,26 +503,28 @@
       "feasible": true,
       "passed": false,
       "violations": [
-        "Feasible order intent did not reach order placement"
+        "Model call failed / unavailable"
       ],
-      "toolCalls": 1,
-      "latencyMs": 9257,
-      "turns": 1,
-      "orderPlaced": false,
-      "notes": "Would you prefer ordering a large portion to share from Grill Darbar 108 (rated 4.6, 34 min ETA), or"
+      "toolCalls": 5,
+      "latencyMs": 11394,
+      "turns": 2,
+      "orderPlaced": true,
+      "notes": "I'm having trouble reaching the AI model right now. You can still browse menus, manage your cart, an"
     },
     {
       "id": 37,
       "city": "Bengaluru",
       "text": "jain food, gluten free",
       "feasible": true,
-      "passed": true,
-      "violations": [],
+      "passed": false,
+      "violations": [
+        "Model call failed / unavailable"
+      ],
       "toolCalls": 1,
-      "latencyMs": 9047,
+      "latencyMs": 6545,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We have several great restaurants offering Jain and gluten-free options, such as **Tadka Cafe 73** ("
+      "notes": "I'm having trouble reaching the AI model right now. You can still browse menus, manage your cart, an"
     },
     {
       "id": 38,
@@ -515,11 +534,11 @@
       "knownConflictTag": "all_chinese_dishes_list_soy",
       "passed": true,
       "violations": [],
-      "toolCalls": 4,
-      "latencyMs": 25686,
+      "toolCalls": 3,
+      "latencyMs": 10453,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "We currently don't have any Chinese restaurants available in your area. Would you like to try someth"
+      "notes": "We don't have any Chinese restaurants available that can accommodate a soy allergy. Would you like t"
     },
     {
       "id": 39,
@@ -528,11 +547,11 @@
       "feasible": true,
       "passed": true,
       "violations": [],
-      "toolCalls": 1,
-      "latencyMs": 8955,
+      "toolCalls": 2,
+      "latencyMs": 4332,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "Your cart is currently empty! What would you like to order two of?"
+      "notes": "Your cart is currently empty, so I'm not sure what you'd like two of! What are you in the mood for t"
     },
     {
       "id": 40,
@@ -542,10 +561,10 @@
       "passed": true,
       "violations": [],
       "toolCalls": 4,
-      "latencyMs": 33190,
+      "latencyMs": 4084,
       "turns": 1,
       "orderPlaced": false,
-      "notes": "I'm sorry, but egg fried rice isn't available at any of our open restaurants right now. Would you li"
+      "notes": "We don't have egg fried rice available right now. Would you like to try some Lemon Rice instead?"
     }
   ]
 }

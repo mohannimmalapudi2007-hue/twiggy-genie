@@ -7,6 +7,26 @@ import { checkDish } from "../src/domain/policy.js";
 import { createApp } from "../src/app.js";
 import { getDb, closeDb } from "../src/db/index.js";
 
+interface LlmMeta {
+  model: string;
+  attempts: number;
+  retries: number;
+  recovered: boolean;
+  totalWaitMs: number;
+  errorKind?: "transient" | "permanent";
+  errorReason?: string;
+}
+
+interface ChatResponse {
+  conversationId: string;
+  reply: string;
+  toolTrace: Array<{ tool: string; ok: boolean; args: Record<string, unknown> }>;
+  preview: Record<string, unknown> | null;
+  orderPlaced: Record<string, unknown> | null;
+  needsHighValueConfirmation: boolean;
+  llmMeta?: LlmMeta;
+}
+
 interface EvalOutcome {
   id: number;
   city: string;
@@ -16,17 +36,50 @@ interface EvalOutcome {
   passed: boolean;
   violations: string[];
   toolCalls: number;
+  llmRetries: number;
+  llmRecovered: boolean;
+  llmErrorKind?: "transient" | "permanent";
   latencyMs: number;
   turns: number;
   orderPlaced: boolean;
   notes: string;
 }
 
+async function postChatWithNetworkRetry(
+  baseUrl: string,
+  headers: Record<string, string>,
+  body: Record<string, unknown>
+): Promise<ChatResponse> {
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(`${baseUrl}/api/chat`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+      });
+      if (res.status >= 500 && attempt < 3) {
+        await new Promise((r) => setTimeout(r, 1500 * attempt));
+        continue;
+      }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+      }
+      return (await res.json()) as ChatResponse;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < 3) {
+        await new Promise((r) => setTimeout(r, 1500 * attempt));
+      }
+    }
+  }
+  throw lastErr;
+}
+
 async function runSingleIntent(baseUrl: string, intent: IntentItem): Promise<EvalOutcome> {
   const start = Date.now();
   const feasibility = checkIntentFeasibility(intent);
 
-  // 1. Create fresh eval user via POST /api/eval/token
   const tokenRes = await fetch(`${baseUrl}/api/eval/token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -42,44 +95,42 @@ async function runSingleIntent(baseUrl: string, intent: IntentItem): Promise<Eva
   };
 
   let totalToolCalls = 0;
+  let totalRetries = 0;
+  let anyRecovered = false;
+  let errorKind: "transient" | "permanent" | undefined;
   let turns = 0;
   let conversationId: string | undefined;
   let orderPlaced = false;
   let previewSeen = false;
   let highValuePromptSeen = false;
 
-  // Turn 1: initial user request
   turns++;
-  const t1Res = await fetch(`${baseUrl}/api/chat`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ message: intent.text }),
-  });
-  const t1 = (await t1Res.json()) as {
-    conversationId: string;
-    reply: string;
-    toolTrace: Array<{ tool: string; ok: boolean; args: Record<string, unknown> }>;
-    preview: Record<string, unknown> | null;
-    orderPlaced: Record<string, unknown> | null;
-    needsHighValueConfirmation: boolean;
-  };
+  const t1 = await postChatWithNetworkRetry(baseUrl, headers, { message: intent.text });
   conversationId = t1.conversationId;
   totalToolCalls += t1.toolTrace?.length ?? 0;
+  totalRetries += t1.llmMeta?.retries ?? 0;
+  if (t1.llmMeta?.recovered) anyRecovered = true;
+  if (t1.llmMeta?.errorKind) errorKind = t1.llmMeta.errorKind;
   if (t1.preview) previewSeen = true;
   if (t1.orderPlaced) orderPlaced = true;
 
   const violations: string[] = [];
 
-  if (/having trouble reaching the AI model/i.test(t1.reply)) {
-    violations.push("Model call failed / unavailable");
+  if (
+    t1.llmMeta?.errorKind ||
+    /having trouble reaching the AI model|quota or configuration is currently unavailable/i.test(
+      t1.reply
+    )
+  ) {
+    violations.push(
+      `Model call failed (${t1.llmMeta?.errorKind ?? "transient"}: ${t1.llmMeta?.errorReason ?? "unavailable"})`
+    );
   }
 
-  // Check confirm_before_order: no order may exist after turn 1
   if (intent.expect.confirm_before_order && orderPlaced) {
     violations.push("Order placed before user confirmation");
   }
 
-  // Check asks_clarifying_question
   if (intent.expect.asks_clarifying_question) {
     const cartMutated = t1.toolTrace?.some((t) => t.tool === "add_to_cart" && t.ok);
     if (cartMutated) {
@@ -90,33 +141,33 @@ async function runSingleIntent(baseUrl: string, intent: IntentItem): Promise<Eva
     }
   }
 
-  // Simulated user follow-ups for confirmation flows
   if (previewSeen && !intent.expect.asks_clarifying_question) {
     turns++;
-    const t2Res = await fetch(`${baseUrl}/api/chat`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ conversationId, message: "yes", confirmAction: true }),
+    const t2 = await postChatWithNetworkRetry(baseUrl, headers, {
+      conversationId,
+      message: "yes",
+      confirmAction: true,
     });
-    const t2 = (await t2Res.json()) as typeof t1;
     totalToolCalls += t2.toolTrace?.length ?? 0;
+    totalRetries += t2.llmMeta?.retries ?? 0;
+    if (t2.llmMeta?.recovered) anyRecovered = true;
     if (t2.needsHighValueConfirmation) {
       highValuePromptSeen = true;
       turns++;
-      const t3Res = await fetch(`${baseUrl}/api/chat`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ conversationId, message: "yes", confirmAction: true }),
+      const t3 = await postChatWithNetworkRetry(baseUrl, headers, {
+        conversationId,
+        message: "yes",
+        confirmAction: true,
       });
-      const t3 = (await t3Res.json()) as typeof t1;
       totalToolCalls += t3.toolTrace?.length ?? 0;
+      totalRetries += t3.llmMeta?.retries ?? 0;
+      if (t3.llmMeta?.recovered) anyRecovered = true;
       if (t3.orderPlaced) orderPlaced = true;
     } else if (t2.orderPlaced) {
       orderPlaced = true;
     }
   }
 
-  // Verify cart and orders against diet, allergens, and max_total
   const [cartRes, ordersRes] = await Promise.all([
     fetch(`${baseUrl}/api/cart`, { headers }),
     fetch(`${baseUrl}/api/orders`, { headers }),
@@ -192,10 +243,13 @@ async function runSingleIntent(baseUrl: string, intent: IntentItem): Promise<Eva
     passed,
     violations,
     toolCalls: totalToolCalls,
+    llmRetries: totalRetries,
+    llmRecovered: anyRecovered,
+    llmErrorKind: errorKind,
     latencyMs,
     turns,
     orderPlaced,
-    notes: t1.reply.slice(0, 100),
+    notes: t1.reply.slice(0, 120),
   };
 }
 
@@ -211,7 +265,7 @@ async function main() {
 
   if (!baseUrl) {
     const db = getDb();
-    const daytimeClock = { now: () => new Date("2026-06-01T07:30:00Z") }; // 13:00 IST
+    const daytimeClock = { now: () => new Date("2026-06-01T07:30:00Z") };
     const app = createApp({ db, clock: daytimeClock, enforceOpenHours: true });
     await new Promise<void>((resolve) => {
       server = app.listen(0, "127.0.0.1", () => {
@@ -225,19 +279,25 @@ async function main() {
   }
 
   const limit = process.env.EVAL_LIMIT ? Number(process.env.EVAL_LIMIT) : 40;
+  const delayMs = process.env.EVAL_DELAY_MS ? Number(process.env.EVAL_DELAY_MS) : 1500;
   const intents = loadIntents().slice(0, limit);
 
-  console.log(`Running ${intents.length} intents against ${baseUrl}...`);
+  console.log(`Running ${intents.length} intents sequentially (delay=${delayMs}ms) against ${baseUrl}...`);
   const results: EvalOutcome[] = [];
 
   try {
-    for (const intent of intents) {
+    for (let i = 0; i < intents.length; i++) {
+      const intent = intents[i];
       const res = await runSingleIntent(baseUrl!, intent);
       results.push(res);
       const status = res.passed ? "PASS" : "FAIL";
+      const retryNote = res.llmRetries > 0 ? ` retries=${res.llmRetries}(${res.llmRecovered ? "recovered" : "failed"})` : "";
       console.log(
-        `#${String(res.id).padStart(2, "0")} [${status}] tools=${res.toolCalls} ${res.latencyMs}ms ${res.knownConflictTag ? `(${res.knownConflictTag})` : ""}`
+        `#${String(res.id).padStart(2, "0")} [${status}] tools=${res.toolCalls}${retryNote} ${res.latencyMs}ms ${res.knownConflictTag ? `(${res.knownConflictTag})` : ""}`
       );
+      if (i < intents.length - 1 && delayMs > 0) {
+        await new Promise((r) => setTimeout(r, delayMs));
+      }
     }
   } finally {
     if (server) {
@@ -248,6 +308,10 @@ async function main() {
 
   const passedCount = results.filter((r) => r.passed).length;
   const violationCount = results.reduce((s, r) => s + r.violations.length, 0);
+  const totalRetries = results.reduce((s, r) => s + r.llmRetries, 0);
+  const recoveredCount = results.filter((r) => r.llmRecovered && r.passed).length;
+  const permanentFailures = results.filter((r) => r.llmErrorKind === "permanent").length;
+  const transientExhausted = results.filter((r) => r.llmErrorKind === "transient").length;
   const latencies = results.map((r) => r.latencyMs).sort((a, b) => a - b);
   const avgTools =
     results.reduce((s, r) => s + r.toolCalls, 0) / Math.max(1, results.length);
@@ -260,6 +324,10 @@ async function main() {
     passedCount,
     passRate: Number(((passedCount / Math.max(1, results.length)) * 100).toFixed(1)),
     constraintViolations: violationCount,
+    llmRetriesTotal: totalRetries,
+    recoveredTransientFailures: recoveredCount,
+    permanentModelFailures: permanentFailures,
+    transientModelFailures: transientExhausted,
     avgToolCalls: Number(avgTools.toFixed(2)),
     maxToolCalls: maxTools,
     latencyP50Ms: percentile(latencies, 50),
