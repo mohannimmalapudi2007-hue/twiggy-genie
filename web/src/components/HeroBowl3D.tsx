@@ -217,24 +217,9 @@ export function HeroBowl3D({
       tiltX += (targetTiltX - tiltX) * 0.05;
       tiltY += (targetTiltY - tiltY) * 0.05;
 
-      // 1. Back half of orbital 3D particles (behind bowl/vapor)
-      const projected = ringParticles.map((p) => ({
-        ...p,
-        ...project(p.x, p.y, p.z, cx, cy, radius),
-      }));
-      projected.sort((a, b) => b.depth - a.depth);
-
-      for (const p of projected) {
-        if (p.depth <= 0 && mode === "overlay") continue;
-        const depthFade = Math.max(0.22, Math.min(1, 0.72 - p.depth * 0.32));
-        ctx.beginPath();
-        ctx.fillStyle = `rgba(${p.color}, ${(p.alpha * depthFade).toFixed(3)})`;
-        ctx.arc(p.sx, p.sy, Math.max(0.55, p.size * p.scale), 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 2. Soft rising white/warm-ivory vapor plumes curling upward from bowl
-      const vaporBaseY = mode === "overlay" ? height * 0.42 : height * 0.48;
+      // 1. Soft rising white/warm-ivory vapor plumes curling upward from bowl
+      //    (3D orbital particle ring removed per design preference)
+      const vaporBaseY = mode === "overlay" ? height * 0.44 : height * 0.48;
       for (const vp of vaporParticles) {
         if (!prefersReduced) {
           vp.life += 1;
@@ -244,36 +229,24 @@ export function HeroBowl3D({
           }
         }
         const progress = vp.life / vp.maxLife;
-        const fadeIn = Math.min(1, progress * 4);
-        const fadeOut = Math.pow(1 - progress, 1.45);
-        const opacity = fadeIn * fadeOut * (mode === "overlay" ? 0.42 : 0.36);
+        const fadeIn = Math.min(1, progress * 3.5);
+        const fadeOut = Math.pow(1 - progress, 1.35);
+        const opacity = fadeIn * fadeOut * (mode === "overlay" ? 0.62 : 0.48);
 
         const sway = Math.sin(time * 1.15 + vp.swayOffset + progress * 4.2) * vp.swayAmp;
         const px = cx + (vp.x + sway) * radius * 1.15;
         const py = vaporBaseY + vp.y * radius * 1.25;
-        const r = vp.size * (0.65 + progress * 1.25) * (radius / 180);
+        const r = vp.size * (0.7 + progress * 1.35) * (radius / 180);
 
         const grad = ctx.createRadialGradient(px, py, 0, px, py, r);
-        grad.addColorStop(0, `rgba(255, 255, 252, ${opacity.toFixed(3)})`);
-        grad.addColorStop(0.55, `rgba(244, 241, 234, ${(opacity * 0.45).toFixed(3)})`);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${opacity.toFixed(3)})`);
+        grad.addColorStop(0.5, `rgba(250, 248, 243, ${(opacity * 0.55).toFixed(3)})`);
         grad.addColorStop(1, "rgba(253, 251, 247, 0)");
 
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(px, py, r, 0, Math.PI * 2);
         ctx.fill();
-      }
-
-      // 3. Front half of orbital 3D particles (depth-layered in front)
-      if (mode === "overlay") {
-        for (const p of projected) {
-          if (p.depth > 0) continue;
-          const depthFade = Math.max(0.45, Math.min(1, 0.85 - p.depth * 0.3));
-          ctx.beginPath();
-          ctx.fillStyle = `rgba(${p.color}, ${(p.alpha * depthFade).toFixed(3)})`;
-          ctx.arc(p.sx, p.sy, Math.max(0.6, p.size * p.scale), 0, Math.PI * 2);
-          ctx.fill();
-        }
       }
 
       if (!prefersReduced) {
