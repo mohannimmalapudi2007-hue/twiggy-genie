@@ -62,3 +62,35 @@ export function extractConstraintsFromText(text: string): ExtractedConstraints {
     diet,
   };
 }
+
+const FOOD_SIGNAL_PATTERNS: RegExp[] = [
+  // Cuisines
+  /\b(south\s*indian|north\s*indian|chinese|street\s*food|healthy|seafood|biryani|desserts?|jain\s*food)\b/i,
+  // Common dishes / food items / meal types
+  /\b(dosa|idli|vada|upma|uttapam|paneer|chicken|mutton|fish|prawn|egg|rice|fried\s*rice|noodles|curry|chaat|thali|naan|roti|paratha|pulao|manchurian|tikka|kebab|samosa|halwa|jamun|kheer|cake|brownie|ice\s*cream|lassi|soup|salad|lunch|dinner|breakfast|snack|meal|sweet|combo)\b/i,
+  // Spice / light preferences
+  /\b(spicy|mild|less\s*spicy|teekha|light)\b/i,
+  // Explicit restaurant reference
+  /\b(R\d{3}|from\s+[a-z0-9\s]{3,})\b/i,
+  // Order tracking / cancellation
+  /\b(track|status|where\s+is\s+my\s+order|cancel)\b/i,
+];
+
+const FOLLOWUP_EDIT_PATTERN =
+  /\b(make\s+it|swap|replace|change|remove|delete|add\s+one\s+more|another|double|two|three|2|3|less\s+spicy|cheaper)\b/i;
+
+export function hasActionableFoodSignal(
+  text: string,
+  context: { hasCartItems: boolean; hasPriorTurns: boolean }
+): boolean {
+  const constraints = extractConstraintsFromText(text);
+  if (constraints.maxTotal !== undefined) return true;
+  if (FOOD_SIGNAL_PATTERNS.some((re) => re.test(text))) return true;
+
+  // Multi-turn follow-ups (e.g. "make it two", "swap that") are actionable only with existing context/cart
+  if ((context.hasCartItems || context.hasPriorTurns) && FOLLOWUP_EDIT_PATTERN.test(text)) {
+    return true;
+  }
+
+  return false;
+}

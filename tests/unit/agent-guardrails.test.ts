@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { extractConstraintsFromText } from "../../src/agent/parser.js";
+import { extractConstraintsFromText, hasActionableFoodSignal } from "../../src/agent/parser.js";
 import { isUnambiguousConsent } from "../../src/agent/consent.js";
 
 describe("Agent: Deterministic Constraint Parser", () => {
@@ -41,5 +41,19 @@ describe("Agent: Consent Gate", () => {
     expect(isUnambiguousConsent("swap the paneer for something less spicy")).toBe(false);
     expect(isUnambiguousConsent("no, cancel")).toBe(false);
     expect(isUnambiguousConsent("yes, change the address")).toBe(false);
+  });
+});
+
+describe("Agent: Vague-Request Pre-Tool Guard", () => {
+  it("blocks cart mutations on completely vague requests", () => {
+    expect(hasActionableFoodSignal("Something nice", { hasCartItems: false, hasPriorTurns: false })).toBe(false);
+    expect(hasActionableFoodSignal("Suggest something", { hasCartItems: false, hasPriorTurns: false })).toBe(false);
+    expect(hasActionableFoodSignal("Make it two", { hasCartItems: false, hasPriorTurns: false })).toBe(false);
+  });
+
+  it("allows actionable requests and contextual multi-turn follow-ups", () => {
+    expect(hasActionableFoodSignal("Something spicy under ₹300", { hasCartItems: false, hasPriorTurns: false })).toBe(true);
+    expect(hasActionableFoodSignal("Order vegetarian paneer biryani", { hasCartItems: false, hasPriorTurns: false })).toBe(true);
+    expect(hasActionableFoodSignal("Make it two", { hasCartItems: true, hasPriorTurns: true })).toBe(true);
   });
 });
