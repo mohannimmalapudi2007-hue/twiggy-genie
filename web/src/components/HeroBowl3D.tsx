@@ -210,8 +210,8 @@ export function HeroBowl3D({
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
       const cx = width * 0.5;
-      const cy = mode === "overlay" ? height * 0.56 : height * 0.6;
-      const radius = Math.min(width, height) * (mode === "overlay" ? 0.43 : 0.42);
+      const cy = mode === "overlay" ? height * 0.52 : height * 0.6;
+      const radius = Math.min(width, height) * (mode === "overlay" ? 0.44 : 0.42);
 
       // Smooth pointer tilt interpolation
       tiltX += (targetTiltX - tiltX) * 0.05;
@@ -234,7 +234,7 @@ export function HeroBowl3D({
       }
 
       // 2. Soft rising white/warm-ivory vapor plumes curling upward from bowl
-      const vaporBaseY = mode === "overlay" ? height * 0.46 : height * 0.48;
+      const vaporBaseY = mode === "overlay" ? height * 0.42 : height * 0.48;
       for (const vp of vaporParticles) {
         if (!prefersReduced) {
           vp.life += 1;

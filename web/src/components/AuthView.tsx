@@ -172,9 +172,31 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
   }
 
   return (
-    <div className="min-h-screen landing-canvas flex flex-col">
+    <div className="relative min-h-screen overflow-hidden flex flex-col bg-[#FDFBF7]">
+      {/* Full-bleed steaming rice bowl background + subtle warm veil for readability */}
+      <div className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden">
+        <img
+          src="/hero-bowl.jpg"
+          alt=""
+          aria-hidden="true"
+          className="hero-float w-full h-full object-cover object-center scale-[1.06]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(253,251,247,0.38)_0%,rgba(253,251,247,0.72)_68%,rgba(253,251,247,0.88)_100%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#FDFBF7]/82 via-[#FDFBF7]/35 to-[#FDFBF7]/65"
+        />
+        <HeroBowl3D
+          mode="overlay"
+          className="absolute inset-0 w-full h-full opacity-95"
+        />
+      </div>
+
       {/* Calm minimal header */}
-      <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-2 flex items-center justify-between">
+      <header className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-2 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-[#3F5E44] text-white flex items-center justify-center shadow-xs">
             <Sparkles className="w-4 h-4" />
@@ -183,112 +205,112 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
             Twiggy Genie
           </span>
         </div>
-        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#242A26]/65 bg-white/80 border border-[#242A26]/8 px-3 py-1.5 rounded-full">
+        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#242A26]/75 bg-white/85 backdrop-blur-xs border border-[#242A26]/10 px-3 py-1.5 rounded-full shadow-2xs">
           <MapPin className="w-3.5 h-3.5 text-[#3F5E44]" />
           Available in 6 Indian cities
         </span>
       </header>
 
-      {/* Main split hero + auth card */}
-      <main className="flex-1 flex items-center justify-center px-5 sm:px-8 py-8 md:py-12">
+      {/* Main split hero + auth card floating cleanly over the background */}
+      <main className="relative z-10 flex-1 flex items-center justify-center px-5 sm:px-8 py-8 md:py-12">
         <div className="max-w-6xl w-full grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Left column: clear, human value proposition + interactive 3D steaming bowl */}
-          <div className="lg:col-span-7 space-y-5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#3F5E44]/8 text-[#3F5E44] text-xs font-semibold tracking-wide">
+          {/* Left column: clear, human value proposition */}
+          <div className="lg:col-span-7 space-y-6 max-w-xl">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-[#3F5E44]/15 text-[#3F5E44] text-xs font-semibold tracking-wide shadow-2xs">
               <Sparkles className="w-3.5 h-3.5" />
               Your personal food ordering assistant
             </div>
 
-            <div className="space-y-3">
-              <h1 className="font-display text-4xl sm:text-[48px] font-medium leading-[1.08] tracking-tight text-[#1E2420]">
+            <div className="space-y-4">
+              <h1 className="font-display text-4xl sm:text-[52px] font-medium leading-[1.08] tracking-tight text-[#1A201C] drop-shadow-[0_1px_12px_rgba(253,251,247,0.9)]">
                 Good food, ordered just the way you like it.
               </h1>
-              <p className="text-[15px] sm:text-base text-[#242A26]/70 leading-relaxed max-w-xl">
+              <p className="text-[15px] sm:text-base text-[#1E2420]/82 leading-relaxed max-w-lg font-medium drop-shadow-[0_1px_8px_rgba(253,251,247,0.9)]">
                 Tell Genie what you&apos;re craving in English or Hinglish. It remembers your diet,
-                avoids your allergies, stays inside your budget, and always confirms before ordering.
+                avoids ingredients you&apos;re allergic to, stays within your budget, and always
+                asks before placing an order.
               </p>
             </div>
 
-            {/* Interactive 3D orbital particle halo + editorial steaming bowl + rising vapor */}
-            <div className="relative w-full max-w-[440px] h-[250px] sm:h-[290px] mx-auto lg:mx-0 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(107,143,113,0.12)_0%,rgba(253,251,247,0)_68%)]" />
-              <img
-                src="/hero-bowl.jpg"
-                alt="Steaming saffron biryani in a handcrafted ceramic bowl"
-                className="hero-float hero-bowl-mask relative z-10 w-[88%] h-[88%] object-contain mix-blend-multiply select-none pointer-events-none"
-              />
-              <HeroBowl3D
-                mode="overlay"
-                className="absolute inset-0 z-20 w-full h-full"
-              />
-              {/* Subtle prompt chip anchored neatly at bottom-right */}
-              <div className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/92 backdrop-blur-xs border border-[#242A26]/10 shadow-sm absolute bottom-3 right-0 z-30">
-                <span className="w-2 h-2 rounded-full bg-[#3F5E44]" />
-                <span className="text-[11.5px] font-medium text-[#242A26]/85">
-                  &ldquo;Spicy veg under ₹300, no peanuts&rdquo;
-                </span>
-              </div>
-            </div>
-
-            {/* Compact 3-column benefits strip */}
-            <div className="grid sm:grid-cols-3 gap-4 pt-2">
-              <div className="flex items-start gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white border border-[#242A26]/8 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
+            {/* Three plain-language benefits */}
+            <div className="space-y-3.5 pt-1">
+              <div className="flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-xl bg-white/90 backdrop-blur-xs border border-[#242A26]/10 shadow-xs flex items-center justify-center shrink-0 mt-0.5">
                   <ShieldCheck className="w-4 h-4 text-[#3F5E44]" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-[#242A26]">Diet &amp; allergy safe</div>
-                  <div className="text-[11.5px] text-[#242A26]/60 mt-0.5 leading-snug">
-                    Veg, Jain, egg, or non-veg checked automatically.
+                  <div className="text-sm font-semibold text-[#1E2420]">
+                    Matches your diet &amp; allergies
+                  </div>
+                  <div className="text-xs sm:text-[13px] text-[#1E2420]/75 mt-0.5">
+                    Vegetarian, Jain, Eggetarian, or Non-Veg — dishes that don&apos;t fit are kept
+                    out automatically.
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white border border-[#242A26]/8 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
+              <div className="flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-xl bg-white/90 backdrop-blur-xs border border-[#242A26]/10 shadow-xs flex items-center justify-center shrink-0 mt-0.5">
                   <CheckCircle2 className="w-4 h-4 text-[#3F5E44]" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-[#242A26]">Confirm before pay</div>
-                  <div className="text-[11.5px] text-[#242A26]/60 mt-0.5 leading-snug">
-                    Full price &amp; ETA shown before any order is placed.
+                  <div className="text-sm font-semibold text-[#1E2420]">
+                    Always confirms before you pay
+                  </div>
+                  <div className="text-xs sm:text-[13px] text-[#1E2420]/75 mt-0.5">
+                    Review your dishes, total price, and delivery time before anything is ordered.
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white border border-[#242A26]/8 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
+              <div className="flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-xl bg-white/90 backdrop-blur-xs border border-[#242A26]/10 shadow-xs flex items-center justify-center shrink-0 mt-0.5">
                   <MapPin className="w-4 h-4 text-[#C8563E]" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-[#242A26]">Live order tracking</div>
-                  <div className="text-[11.5px] text-[#242A26]/60 mt-0.5 leading-snug">
-                    Follow your meal from kitchen to your door.
+                  <div className="text-sm font-semibold text-[#1E2420]">
+                    Live updates from kitchen to door
+                  </div>
+                  <div className="text-xs sm:text-[13px] text-[#1E2420]/75 mt-0.5">
+                    Track every step across Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, and Pune.
                   </div>
                 </div>
               </div>
             </div>
 
+            {/* Subtle example chat card */}
+            <div className="inline-flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/88 backdrop-blur-xs border border-[#242A26]/10 shadow-xs max-w-md">
+              <div className="w-7 h-7 rounded-lg bg-[#F4F1EA] flex items-center justify-center shrink-0">
+                <Sparkles className="w-3.5 h-3.5 text-[#3F5E44]" />
+              </div>
+              <p className="text-xs sm:text-[13px] text-[#242A26]/80 leading-snug">
+                Try saying:{" "}
+                <span className="font-semibold text-[#1E2420]">
+                  &ldquo;Something spicy under ₹300, no peanuts, veg&rdquo;
+                </span>
+              </p>
+            </div>
+
             {/* Simple stats strip */}
-            <div className="flex items-center gap-7 sm:gap-10 pt-3 border-t border-[#242A26]/8">
+            <div className="flex items-center gap-7 sm:gap-10 pt-3 border-t border-[#242A26]/12">
               <div>
-                <div className="font-display text-2xl font-semibold text-[#242A26]">120</div>
-                <div className="text-xs text-[#242A26]/55">Restaurants</div>
+                <div className="font-display text-2xl font-semibold text-[#1E2420]">120</div>
+                <div className="text-xs font-medium text-[#1E2420]/65">Restaurants</div>
               </div>
               <div>
-                <div className="font-display text-2xl font-semibold text-[#242A26]">3,000+</div>
-                <div className="text-xs text-[#242A26]/55">Curated dishes</div>
+                <div className="font-display text-2xl font-semibold text-[#1E2420]">3,000+</div>
+                <div className="text-xs font-medium text-[#1E2420]/65">Curated dishes</div>
               </div>
               <div>
-                <div className="font-display text-2xl font-semibold text-[#242A26]">6</div>
-                <div className="text-xs text-[#242A26]/55">Indian cities</div>
+                <div className="font-display text-2xl font-semibold text-[#1E2420]">6</div>
+                <div className="text-xs font-medium text-[#1E2420]/65">Indian cities</div>
               </div>
             </div>
           </div>
 
-          {/* Right column: crisp authentication card */}
+          {/* Right column: crisp frosted authentication card */}
           <div className="lg:col-span-5 w-full max-w-[440px] mx-auto lg:ml-auto lg:mr-0">
-            <div className="bg-white rounded-[22px] border border-[#242A26]/10 shadow-[0_12px_40px_-16px_rgba(36,42,38,0.12)] p-6 sm:p-7">
+            <div className="bg-white/95 backdrop-blur-md rounded-[22px] border border-[#242A26]/12 shadow-[0_18px_48px_-16px_rgba(36,42,38,0.18)] p-6 sm:p-7">
               {mode === "register" || mode === "login" ? (
                 <div className="flex gap-1.5 mb-6 bg-[#F4F1EA] p-1 rounded-xl">
                   <button
