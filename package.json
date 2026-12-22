@@ -6,6 +6,7 @@
   "scripts": {
     "audit:data": "tsx scripts/audit-data.ts",
     "dev": "tsx watch src/index.ts",
+    "dev:all": "node scripts/dev-all.mjs",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "test": "vitest run",

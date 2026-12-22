@@ -29,7 +29,28 @@ body {
     radial-gradient(520px circle at 88% 82%, rgba(232, 115, 90, 0.08), transparent 60%);
 }
 
+.hero-bowl-mask {
+  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 52%, #000 56%, transparent 98%);
+  mask-image: radial-gradient(ellipse 68% 72% at 50% 52%, #000 56%, transparent 98%);
+}
+
+@keyframes heroFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.hero-float {
+  animation: heroFloat 6.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-float {
+    animation: none;
+  }
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { api } from "../api";
 import type { Diet, Profile } from "../types";
+import { HeroBowl3D } from "./HeroBowl3D";
 
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 const DIETS: Array<{ value: Diet; label: string }> = [
@@ -191,85 +192,85 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
       {/* Main split hero + auth card */}
       <main className="flex-1 flex items-center justify-center px-5 sm:px-8 py-8 md:py-12">
         <div className="max-w-6xl w-full grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Left column: clear, human value proposition */}
-          <div className="lg:col-span-7 space-y-7 max-w-xl">
+          {/* Left column: clear, human value proposition + interactive 3D steaming bowl */}
+          <div className="lg:col-span-7 space-y-5 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#3F5E44]/8 text-[#3F5E44] text-xs font-semibold tracking-wide">
               <Sparkles className="w-3.5 h-3.5" />
               Your personal food ordering assistant
             </div>
 
-            <div className="space-y-4">
-              <h1 className="font-display text-4xl sm:text-[50px] font-medium leading-[1.1] tracking-tight text-[#1E2420]">
+            <div className="space-y-3">
+              <h1 className="font-display text-4xl sm:text-[48px] font-medium leading-[1.08] tracking-tight text-[#1E2420]">
                 Good food, ordered just the way you like it.
               </h1>
-              <p className="text-[15px] sm:text-base text-[#242A26]/70 leading-relaxed max-w-lg">
+              <p className="text-[15px] sm:text-base text-[#242A26]/70 leading-relaxed max-w-xl">
                 Tell Genie what you&apos;re craving in English or Hinglish. It remembers your diet,
-                avoids ingredients you&apos;re allergic to, stays within your budget, and always
-                asks before placing an order.
+                avoids your allergies, stays inside your budget, and always confirms before ordering.
               </p>
             </div>
 
-            {/* Three plain-language benefits */}
-            <div className="space-y-3.5 pt-1">
-              <div className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-xl bg-white border border-[#242A26]/8 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
+            {/* Interactive 3D orbital particle halo + editorial steaming bowl + rising vapor */}
+            <div className="relative w-full max-w-[440px] h-[250px] sm:h-[290px] mx-auto lg:mx-0 flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(107,143,113,0.12)_0%,rgba(253,251,247,0)_68%)]" />
+              <img
+                src="/hero-bowl.jpg"
+                alt="Steaming saffron biryani in a handcrafted ceramic bowl"
+                className="hero-float hero-bowl-mask relative z-10 w-[88%] h-[88%] object-contain mix-blend-multiply select-none pointer-events-none"
+              />
+              <HeroBowl3D
+                mode="overlay"
+                className="absolute inset-0 z-20 w-full h-full"
+              />
+              {/* Subtle prompt chip anchored neatly at bottom-right */}
+              <div className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/92 backdrop-blur-xs border border-[#242A26]/10 shadow-sm absolute bottom-3 right-0 z-30">
+                <span className="w-2 h-2 rounded-full bg-[#3F5E44]" />
+                <span className="text-[11.5px] font-medium text-[#242A26]/85">
+                  &ldquo;Spicy veg under ₹300, no peanuts&rdquo;
+                </span>
+              </div>
+            </div>
+
+            {/* Compact 3-column benefits strip */}
+            <div className="grid sm:grid-cols-3 gap-4 pt-2">
+              <div className="flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-white border border-[#242A26]/8 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
                   <ShieldCheck className="w-4 h-4 text-[#3F5E44]" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold text-[#242A26]">
-                    Matches your diet &amp; allergies
-                  </div>
-                  <div className="text-xs sm:text-[13px] text-[#242A26]/62 mt-0.5">
-                    Vegetarian, Jain, Eggetarian, or Non-Veg — dishes that don&apos;t fit are kept
-                    out automatically.
+                  <div className="text-xs font-semibold text-[#242A26]">Diet &amp; allergy safe</div>
+                  <div className="text-[11.5px] text-[#242A26]/60 mt-0.5 leading-snug">
+                    Veg, Jain, egg, or non-veg checked automatically.
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-xl bg-white border border-[#242A26]/8 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
+              <div className="flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-white border border-[#242A26]/8 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
                   <CheckCircle2 className="w-4 h-4 text-[#3F5E44]" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold text-[#242A26]">
-                    Always confirms before you pay
-                  </div>
-                  <div className="text-xs sm:text-[13px] text-[#242A26]/62 mt-0.5">
-                    Review your dishes, total price, and delivery time before anything is ordered.
+                  <div className="text-xs font-semibold text-[#242A26]">Confirm before pay</div>
+                  <div className="text-[11.5px] text-[#242A26]/60 mt-0.5 leading-snug">
+                    Full price &amp; ETA shown before any order is placed.
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-xl bg-white border border-[#242A26]/8 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
+              <div className="flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-white border border-[#242A26]/8 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
                   <MapPin className="w-4 h-4 text-[#C8563E]" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold text-[#242A26]">
-                    Live updates from kitchen to door
-                  </div>
-                  <div className="text-xs sm:text-[13px] text-[#242A26]/62 mt-0.5">
-                    Track every step across Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, and Pune.
+                  <div className="text-xs font-semibold text-[#242A26]">Live order tracking</div>
+                  <div className="text-[11.5px] text-[#242A26]/60 mt-0.5 leading-snug">
+                    Follow your meal from kitchen to your door.
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Subtle example chat card */}
-            <div className="inline-flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/85 border border-[#242A26]/8 shadow-2xs max-w-md">
-              <div className="w-7 h-7 rounded-lg bg-[#F4F1EA] flex items-center justify-center shrink-0">
-                <Sparkles className="w-3.5 h-3.5 text-[#3F5E44]" />
-              </div>
-              <p className="text-xs sm:text-[13px] text-[#242A26]/75 leading-snug">
-                Try saying:{" "}
-                <span className="font-medium text-[#242A26]">
-                  &ldquo;Something spicy under ₹300, no peanuts, veg&rdquo;
-                </span>
-              </p>
-            </div>
-
             {/* Simple stats strip */}
-            <div className="flex items-center gap-7 sm:gap-10 pt-2 border-t border-[#242A26]/8">
+            <div className="flex items-center gap-7 sm:gap-10 pt-3 border-t border-[#242A26]/8">
               <div>
                 <div className="font-display text-2xl font-semibold text-[#242A26]">120</div>
                 <div className="text-xs text-[#242A26]/55">Restaurants</div>
