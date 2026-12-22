@@ -460,6 +460,7 @@ export async function runGenieTurn(params: {
         messages: historyMessages,
         tools: modelTools,
         stopWhen: stepCountIs(10),
+        maxRetries: 0,
       })
     );
 

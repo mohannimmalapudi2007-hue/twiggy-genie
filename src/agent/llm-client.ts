@@ -7,6 +7,7 @@ export interface ClassifiedLlmError {
   reason: string;
   statusCode?: number;
   retryAfterMs?: number;
+  rootMessage?: string;
 }
 
 export interface LlmCallMeta {
@@ -17,6 +18,21 @@ export interface LlmCallMeta {
   totalWaitMs: number;
   errorKind?: LlmErrorKind;
   errorReason?: string;
+}
+
+interface ErrorLike {
+  name?: string;
+  message?: string;
+  code?: string;
+  statusCode?: number;
+  status?: number;
+  responseHeaders?: Record<string, string>;
+  responseBody?: string;
+  data?: unknown;
+  lastError?: unknown;
+  cause?: unknown;
+  error?: unknown;
+  errors?: unknown[];
 }
 
 const PERMANENT_BODY_PATTERNS = [
@@ -32,51 +48,88 @@ const PERMANENT_BODY_PATTERNS = [
 const TRANSIENT_STATUS_CODES = new Set([408, 429, 500, 502, 503, 504]);
 const PERMANENT_STATUS_CODES = new Set([400, 401, 403, 404, 422]);
 
-function extractRetryAfterMs(err: unknown): number | undefined {
-  const e = err as {
-    responseHeaders?: Record<string, string>;
-    responseBody?: string;
-    message?: string;
-  };
-  const headerVal = e?.responseHeaders?.["retry-after"] ?? e?.responseHeaders?.["Retry-After"];
-  if (headerVal) {
-    const secs = Number(headerVal);
-    if (Number.isFinite(secs) && secs > 0) return Math.min(secs * 1000, 45_000);
-    const dateMs = Date.parse(headerVal);
-    if (Number.isFinite(dateMs)) {
-      const diff = dateMs - Date.now();
-      if (diff > 0) return Math.min(diff, 45_000);
+function unwrapErrorChain(root: unknown): ErrorLike[] {
+  const chain: ErrorLike[] = [];
+  const seen = new Set<unknown>();
+  const queue: Array<{ node: unknown; depth: number }> = [{ node: root, depth: 0 }];
+
+  while (queue.length > 0) {
+    const { node, depth } = queue.shift()!;
+    if (!node || typeof node !== "object" || seen.has(node) || depth > 6) continue;
+    seen.add(node);
+    const e = node as ErrorLike;
+    chain.push(e);
+
+    if (e.lastError) queue.push({ node: e.lastError, depth: depth + 1 });
+    if (e.cause) queue.push({ node: e.cause, depth: depth + 1 });
+    if (e.error) queue.push({ node: e.error, depth: depth + 1 });
+    if (Array.isArray(e.errors)) {
+      for (const child of e.errors) {
+        queue.push({ node: child, depth: depth + 1 });
+      }
     }
   }
 
-  const text = `${e?.responseBody ?? ""} ${e?.message ?? ""}`;
-  const secMatch = /retry\s+in\s+(\d+(?:\.\d+)?)\s*s/i.exec(text) ?? /"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/i.exec(text);
-  if (secMatch) {
-    const secs = Number(secMatch[1]);
-    if (Number.isFinite(secs) && secs > 0) return Math.min(Math.ceil(secs * 1000), 45_000);
+  return chain;
+}
+
+function extractRetryAfterMsFromChain(chain: ErrorLike[]): number | undefined {
+  for (const e of chain) {
+    const headerVal = e.responseHeaders?.["retry-after"] ?? e.responseHeaders?.["Retry-After"];
+    if (headerVal) {
+      const secs = Number(headerVal);
+      if (Number.isFinite(secs) && secs > 0) return Math.min(secs * 1000, 45_000);
+      const dateMs = Date.parse(headerVal);
+      if (Number.isFinite(dateMs)) {
+        const diff = dateMs - Date.now();
+        if (diff > 0) return Math.min(diff, 45_000);
+      }
+    }
+
+    const text = `${e.responseBody ?? ""} ${e.message ?? ""}`;
+    const secMatch =
+      /retry\s+in\s+(\d+(?:\.\d+)?)\s*s/i.exec(text) ??
+      /"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/i.exec(text);
+    if (secMatch) {
+      const secs = Number(secMatch[1]);
+      if (Number.isFinite(secs) && secs > 0) return Math.min(Math.ceil(secs * 1000), 45_000);
+    }
   }
   return undefined;
 }
 
 export function classifyLlmError(err: unknown): ClassifiedLlmError {
-  const e = err as {
-    statusCode?: number;
-    status?: number;
-    code?: string;
-    responseBody?: string;
-    message?: string;
-    cause?: { code?: string; message?: string };
-  };
-
-  const statusCode = e?.statusCode ?? e?.status;
-  const body = `${e?.responseBody ?? ""} ${e?.message ?? ""}`;
-  const netCode = e?.code ?? e?.cause?.code ?? "";
-
-  if (PERMANENT_BODY_PATTERNS.some((re) => re.test(body))) {
+  const chain = unwrapErrorChain(err);
+  if (chain.length === 0) {
     return {
       kind: "permanent",
-      reason: statusCode ? `HTTP ${statusCode}: permanent quota/auth/model error` : "Permanent provider error",
+      reason: String(err).slice(0, 120) || "Unknown LLM error",
+    };
+  }
+
+  const combinedText = chain
+    .map((e) => `${e.name ?? ""} ${e.code ?? ""} ${e.message ?? ""} ${e.responseBody ?? ""} ${e.data ? JSON.stringify(e.data) : ""}`)
+    .join(" ");
+
+  let statusCode: number | undefined;
+  for (const e of chain) {
+    const s = e.statusCode ?? e.status;
+    if (typeof s === "number") {
+      statusCode = s;
+      break;
+    }
+  }
+
+  const rootMessage = chain[chain.length - 1]?.message ?? chain[0]?.message;
+
+  if (PERMANENT_BODY_PATTERNS.some((re) => re.test(combinedText))) {
+    return {
+      kind: "permanent",
+      reason: statusCode
+        ? `HTTP ${statusCode}: permanent quota/auth/model error`
+        : "Permanent provider error",
       statusCode,
+      rootMessage: rootMessage?.slice(0, 180),
     };
   }
 
@@ -85,34 +138,42 @@ export function classifyLlmError(err: unknown): ClassifiedLlmError {
       kind: "permanent",
       reason: `HTTP ${statusCode}: non-retryable client/model error`,
       statusCode,
+      rootMessage: rootMessage?.slice(0, 180),
     };
   }
+
+  const retryAfterMs = extractRetryAfterMsFromChain(chain);
 
   if (statusCode !== undefined && TRANSIENT_STATUS_CODES.has(statusCode)) {
     return {
       kind: "transient",
       reason: `HTTP ${statusCode}: transient rate limit or server error`,
       statusCode,
-      retryAfterMs: extractRetryAfterMs(err),
+      retryAfterMs,
+      rootMessage: rootMessage?.slice(0, 180),
     };
   }
 
   if (
-    /ECONNRESET|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|UND_ERR_CONNECT_TIMEOUT|fetch failed|timeout|rate limit/i.test(
-      `${netCode} ${body}`
+    /ECONNRESET|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|UND_ERR_CONNECT_TIMEOUT|UND_ERR_HEADERS_TIMEOUT|fetch failed|timeout|rate limit|too many requests|service unavailable|overloaded/i.test(
+      combinedText
     )
   ) {
+    const netCode = chain.find((e) => e.code)?.code;
     return {
       kind: "transient",
-      reason: `Network/timeout error (${netCode || "transient"})`,
-      retryAfterMs: extractRetryAfterMs(err),
+      reason: `Network/timeout/rate error (${netCode || "transient"})`,
+      statusCode,
+      retryAfterMs,
+      rootMessage: rootMessage?.slice(0, 180),
     };
   }
 
   return {
     kind: "permanent",
-    reason: e?.message ? e.message.slice(0, 120) : "Unknown LLM error",
+    reason: rootMessage ? rootMessage.slice(0, 120) : "Unknown LLM error",
     statusCode,
+    rootMessage: rootMessage?.slice(0, 180),
   };
 }
 
@@ -189,6 +250,7 @@ export async function withLlmRetry<T>(
             errorKind: lastClassified.kind,
             reason: lastClassified.reason,
             statusCode: lastClassified.statusCode,
+            rootMessage: lastClassified.rootMessage,
             totalWaitMs,
           },
           "LLM call failed"
