@@ -144,8 +144,10 @@ export function createApp(deps: AppDependencies = {}): express.Express {
       next();
       return;
     }
+    const sameOrigin = req.get("host") ? `${req.protocol}://${req.get("host")}` : "";
     if (
       allowedOrigins.has(origin) ||
+      (sameOrigin && origin === sameOrigin) ||
       origin.startsWith("http://localhost:") ||
       origin.startsWith("http://127.0.0.1:")
     ) {

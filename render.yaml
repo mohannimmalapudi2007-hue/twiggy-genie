@@ -4,8 +4,8 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: pnpm install && pnpm --dir web install && pnpm build && pnpm --dir web build
-    startCommand: pnpm db:migrate && pnpm start
+    buildCommand: pnpm install --prod=false && pnpm --dir web install --prod=false && pnpm build && pnpm --dir web build
+    startCommand: pnpm db:migrate && pnpm db:seed && pnpm start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
