@@ -179,15 +179,15 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
           src="/hero-bowl.jpg"
           alt=""
           aria-hidden="true"
-          className="hero-float w-full h-full object-cover object-center scale-[1.06]"
+          className="w-full h-full object-cover object-center opacity-70"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(253,251,247,0.12)_0%,rgba(253,251,247,0.38)_68%,rgba(253,251,247,0.58)_100%)]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(253,251,247,0.18)_0%,rgba(253,251,247,0.52)_68%,rgba(253,251,247,0.72)_100%)]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#FDFBF7]/55 via-[#FDFBF7]/10 to-[#FDFBF7]/32"
+          className="absolute inset-0 bg-gradient-to-r from-[#FDFBF7]/68 via-[#FDFBF7]/24 to-[#FDFBF7]/48"
         />
         <HeroBowl3D
           mode="overlay"
