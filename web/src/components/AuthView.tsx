@@ -183,11 +183,11 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(253,251,247,0.38)_0%,rgba(253,251,247,0.72)_68%,rgba(253,251,247,0.88)_100%)]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(253,251,247,0.12)_0%,rgba(253,251,247,0.38)_68%,rgba(253,251,247,0.58)_100%)]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#FDFBF7]/82 via-[#FDFBF7]/35 to-[#FDFBF7]/65"
+          className="absolute inset-0 bg-gradient-to-r from-[#FDFBF7]/55 via-[#FDFBF7]/10 to-[#FDFBF7]/32"
         />
         <HeroBowl3D
           mode="overlay"
