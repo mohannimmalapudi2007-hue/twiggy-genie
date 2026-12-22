@@ -14,7 +14,9 @@ import {
   orderItems,
   conversations,
   messages,
+  passwordResetOtps,
 } from "../db/schema.js";
+import { isEmailConfigured, sendPasswordResetOtpEmail } from "../services/email.js";
 import { runGenieTurn } from "../agent/orchestrator.js";
 import { generateOpaqueToken, hashSecretToken } from "../domain/order.js";
 import { normalizeCity } from "../domain/eta.js";
@@ -61,6 +63,16 @@ const RegisterSchema = z.object({
 const LoginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
+});
+
+const ForgotPasswordSchema = z.object({
+  email: z.string().email(),
+});
+
+const ResetPasswordSchema = z.object({
+  email: z.string().email(),
+  otp: z.string().regex(/^\d{6}$/, "Enter the 6-digit code"),
+  newPassword: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 const UpdateProfileSchema = z.object({
@@ -281,6 +293,160 @@ export function createApiRouter(
       }
       res.clearCookie(SESSION_COOKIE);
       res.json({ ok: true });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Forgot password -> send 6-digit email OTP
+  const otpLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+
+  router.post("/auth/forgot-password", otpLimiter, async (req, res, next) => {
+    try {
+      const parsed = ForgotPasswordSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(422).json({ error: "Please enter a valid email address." });
+        return;
+      }
+
+      if (!isEmailConfigured() && config.NODE_ENV === "production") {
+        res.status(503).json({
+          error: "Password reset email is not configured on this server yet. Please contact the administrator.",
+        });
+        return;
+      }
+
+      const email = parsed.data.email.trim().toLowerCase();
+      const userRows = await db
+        .select({ id: users.id, isEval: users.isEval })
+        .from(users)
+        .where(eq(users.email, email))
+        .limit(1);
+
+      if (userRows.length > 0 && !userRows[0].isEval) {
+        const userId = userRows[0].id;
+        const otp = String(crypto.randomInt(100000, 1000000));
+        const otpHash = hashSecretToken(`reset:${email}:${otp}`);
+        const now = new Date();
+        const expiresAt = new Date(now.getTime() + 10 * 60 * 1000);
+
+        await db.transaction(async (tx) => {
+          await tx
+            .update(passwordResetOtps)
+            .set({ usedAt: now })
+            .where(and(eq(passwordResetOtps.userId, userId), isNull(passwordResetOtps.usedAt)));
+          await tx.insert(passwordResetOtps).values({
+            id: crypto.randomUUID(),
+            userId,
+            email,
+            otpHash,
+            expiresAt,
+            attempts: 0,
+          });
+        });
+
+        try {
+          await sendPasswordResetOtpEmail(email, otp);
+        } catch {
+          res.status(502).json({
+            error: "Could not send the verification code right now. Please try again shortly.",
+          });
+          return;
+        }
+      }
+
+      res.json({
+        ok: true,
+        message: "If an account exists for that email, a 6-digit verification code has been sent.",
+        emailConfigured: isEmailConfigured(),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post("/auth/reset-password", otpLimiter, async (req, res, next) => {
+    try {
+      const parsed = ResetPasswordSchema.safeParse(req.body);
+      if (!parsed.success) {
+        const firstErr =
+          parsed.error.issues[0]?.message ?? "Please check the code and new password.";
+        res.status(422).json({ error: firstErr });
+        return;
+      }
+
+      const email = parsed.data.email.trim().toLowerCase();
+      const candidateHash = hashSecretToken(`reset:${email}:${parsed.data.otp}`);
+      const now = new Date();
+
+      const outcome = await db.transaction(async (tx) => {
+        const rows = await tx
+          .select()
+          .from(passwordResetOtps)
+          .where(and(eq(passwordResetOtps.email, email), isNull(passwordResetOtps.usedAt)))
+          .orderBy(desc(passwordResetOtps.createdAt))
+          .limit(1)
+          .for("update");
+
+        if (rows.length === 0) {
+          return { ok: false as const, error: "Invalid or expired verification code." };
+        }
+        const record = rows[0];
+        if (record.expiresAt.getTime() <= now.getTime()) {
+          await tx
+            .update(passwordResetOtps)
+            .set({ usedAt: now })
+            .where(eq(passwordResetOtps.id, record.id));
+          return { ok: false as const, error: "That code has expired. Please request a new one." };
+        }
+        if (record.attempts >= 5) {
+          await tx
+            .update(passwordResetOtps)
+            .set({ usedAt: now })
+            .where(eq(passwordResetOtps.id, record.id));
+          return { ok: false as const, error: "Too many incorrect attempts. Please request a new code." };
+        }
+
+        const a = Buffer.from(record.otpHash, "hex");
+        const b = Buffer.from(candidateHash, "hex");
+        const match = a.length === b.length && crypto.timingSafeEqual(a, b);
+        if (!match) {
+          const nextAttempts = record.attempts + 1;
+          await tx
+            .update(passwordResetOtps)
+            .set({
+              attempts: nextAttempts,
+              ...(nextAttempts >= 5 ? { usedAt: now } : {}),
+            })
+            .where(eq(passwordResetOtps.id, record.id));
+          return { ok: false as const, error: "Incorrect verification code. Please try again." };
+        }
+
+        const newHash = await argon2Hash(parsed.data.newPassword);
+        await tx
+          .update(users)
+          .set({ passwordHash: newHash })
+          .where(eq(users.id, record.userId));
+        await tx
+          .update(passwordResetOtps)
+          .set({ usedAt: now })
+          .where(eq(passwordResetOtps.id, record.id));
+        // Revoke all old sessions after password reset
+        await tx.delete(sessions).where(eq(sessions.userId, record.userId));
+        return { ok: true as const };
+      });
+
+      if (!outcome.ok) {
+        res.status(400).json({ error: outcome.error });
+        return;
+      }
+
+      res.json({ ok: true, message: "Password updated. You can sign in now." });
     } catch (err) {
       next(err);
     }

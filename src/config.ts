@@ -18,6 +18,8 @@ const EnvSchema = z.object({
     .transform((v) => v !== "false"),
   SIM_STEP_SECONDS: z.coerce.number().int().positive().default(30),
   ALLOWED_ORIGINS: z.string().optional(),
+  RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_FROM: z.string().min(1).default("Twiggy Genie <onboarding@resend.dev>"),
 });
 
 export type AppConfig = z.infer<typeof EnvSchema>;

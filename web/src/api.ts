@@ -45,6 +45,19 @@ export const api = {
       body: JSON.stringify(body),
     }),
   logout: () => apiFetch<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
+  forgotPassword: (email: string) =>
+    apiFetch<{ ok: boolean; message: string; emailConfigured?: boolean }>(
+      "/api/auth/forgot-password",
+      {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      }
+    ),
+  resetPassword: (body: { email: string; otp: string; newPassword: string }) =>
+    apiFetch<{ ok: boolean; message: string }>("/api/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   getCart: () => apiFetch<import("./types").CartState>("/api/cart"),
   updateCartItem: (body: { dish_id: string; quantity: number; mode: "add" | "set" }) =>

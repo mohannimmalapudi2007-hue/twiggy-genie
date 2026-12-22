@@ -5,7 +5,7 @@
   --surface: #FFFFFF;
   --soft-neutral: #F4F1EA;
   --brand-sage: #6B8F71;
-  --brand-sage-dark: #46664B;
+  --brand-sage-dark: #3F5E44;
   --accent-coral: #E8735A;
   --accent-coral-dark: #C8563E;
   --ink: #242A26;
@@ -15,6 +15,18 @@ body {
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg-warm);
   color: var(--ink);
+}
+
+.font-display {
+  font-family: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+  font-optical-sizing: auto;
+}
+
+.landing-canvas {
+  background-color: #FDFBF7;
+  background-image:
+    radial-gradient(640px circle at 12% 18%, rgba(107, 143, 113, 0.11), transparent 60%),
+    radial-gradient(520px circle at 88% 82%, rgba(232, 115, 90, 0.08), transparent 60%);
 }
 
 @media (prefers-reduced-motion: reduce) {
