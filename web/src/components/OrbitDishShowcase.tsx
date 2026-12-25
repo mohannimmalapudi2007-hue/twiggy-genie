@@ -269,46 +269,46 @@ export function OrbitDishShowcase({
         );
       })}
 
-      {/* 5 natural finishing garnishes placed directly in the stage stacking context so mix-blend-multiply erases white pixels seamlessly */}
-      {/* 1. Fresh mint sprig — upper-left open cream */}
+      {/* 5 natural finishing garnishes tucked snugly near the hero bowl rim (zero white halos via bg-[#FAF6EE] + mix-blend-multiply) */}
+      {/* 1. Fresh mint sprig — nestled ~36px off the upper-left (10:30) rim */}
       <img
         src="/dishes/garnish-mint.jpg"
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="absolute top-[7%] left-[8%] sm:left-[9%] z-40 pointer-events-none w-[58px] sm:w-[78px] lg:w-[96px] -rotate-[22deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
+        className="absolute top-[16%] left-[14%] sm:top-[17%] sm:left-[12%] z-40 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[54px] sm:w-[74px] lg:w-[90px] -rotate-[22deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
       />
-      {/* 2. Red chilli slice — lower-left airy pocket */}
+      {/* 2. Red chilli slice — nestled near the lower-left (7:30) rim */}
       <img
         src="/dishes/garnish-chilli.jpg"
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="absolute bottom-[13%] left-[9%] sm:left-[11%] z-40 pointer-events-none w-[44px] sm:w-[58px] lg:w-[70px] rotate-[28deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
+        className="absolute top-[81%] left-[13%] sm:top-[79%] sm:left-[12%] z-40 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[40px] sm:w-[54px] lg:w-[66px] rotate-[28deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
       />
-      {/* 3. Roasted golden cashew — open cream pocket between hero bowl and top-right bowl */}
+      {/* 3. Roasted golden cashew — nestled ~36px off the upper-right (1:30) rim */}
       <img
         src="/dishes/garnish-cashew.jpg"
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="hidden sm:block absolute top-[29%] right-[21%] lg:right-[20%] z-40 pointer-events-none w-[58px] lg:w-[72px] rotate-[18deg] mix-blend-multiply brightness-[1.07] contrast-[1.08] select-none"
+        className="hidden sm:block absolute top-[20%] left-[65%] lg:top-[19%] lg:left-[64%] z-40 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[54px] lg:w-[68px] rotate-[18deg] mix-blend-multiply brightness-[1.07] contrast-[1.08] select-none"
       />
-      {/* 4. Second smaller mint sprig — quiet lower-mid space beneath hero bowl */}
+      {/* 4. Second smaller mint sprig — nestled just off the lower (6:30) rim */}
       <img
         src="/dishes/garnish-mint.jpg"
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="hidden sm:block absolute bottom-[4%] left-[29%] lg:left-[26%] z-40 pointer-events-none w-[54px] lg:w-[68px] rotate-[58deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
+        className="hidden sm:block absolute top-[92%] left-[31%] lg:left-[29%] z-40 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[52px] lg:w-[64px] rotate-[58deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
       />
-      {/* 5. Small red chilli slice — quiet right-side oval cream */}
+      {/* 5. Small red chilli slice — nestled ~38px off the right (3:00) rim */}
       <img
         src="/dishes/garnish-chilli.jpg"
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="absolute top-[51%] right-[11%] sm:right-[13%] z-40 pointer-events-none w-[38px] sm:w-[48px] lg:w-[56px] -rotate-[42deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
+        className="absolute top-[47%] left-[77%] sm:top-[48%] sm:left-[75%] z-40 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[36px] sm:w-[46px] lg:w-[54px] -rotate-[42deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
       />
 
       {/* Floating circular badge on the lower-right rim of the hero dish containing Category + Dish Name */}
