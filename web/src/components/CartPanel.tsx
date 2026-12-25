@@ -82,7 +82,7 @@ export function CartPanel({
   const overBudget = budgetCap !== null && (cart?.total ?? 0) > budgetCap;
 
   return (
-    <div className="bg-[#FAF8F4]/58 backdrop-blur-[20px] backdrop-saturate-[185%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/8 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.92),0_22px_54px_-22px_rgba(20,26,22,0.24)] p-4 flex flex-col h-full">
+    <div className="bg-[#FFFDF9]/42 backdrop-blur-[20px] backdrop-saturate-[195%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/6 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(20,26,22,0.24)] p-4 flex flex-col h-full">
       <div className="flex items-center justify-between pb-3 border-b border-[#1E2420]/10">
         <div className="flex items-center gap-2 font-semibold text-sm text-[#141A16]">
           <ShoppingBag className="w-4 h-4 text-[#34523A]" />
@@ -117,7 +117,7 @@ export function CartPanel({
             {cart.items.map((item) => (
               <div
                 key={item.dish_id}
-                className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/72 border border-white/80 shadow-[0_2px_8px_-4px_rgba(20,26,22,0.08)]"
+                className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/62 border border-white/80 shadow-[0_2px_8px_-4px_rgba(20,26,22,0.08)]"
               >
                 <div className="min-w-0">
                   <div className="text-sm font-medium text-[#141A16] truncate">{item.name}</div>

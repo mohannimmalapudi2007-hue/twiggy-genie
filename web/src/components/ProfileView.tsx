@@ -63,24 +63,27 @@ export function ProfileView({
   const mcpUrl = `${window.location.origin}/mcp`;
 
   return (
-    <div className="max-w-4xl mx-auto p-4 grid md:grid-cols-2 gap-6">
-      <form onSubmit={saveProfile} className="bg-white rounded-2xl border border-[#242A26]/10 p-6 space-y-4">
-        <h2 className="text-lg font-semibold">Profile &amp; Guardrails</h2>
+    <div className="max-w-4xl mx-auto p-4 sm:py-6 grid md:grid-cols-2 gap-6">
+      <form
+        onSubmit={saveProfile}
+        className="bg-[#FFFDF9]/42 backdrop-blur-[20px] backdrop-saturate-[195%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/6 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(20,26,22,0.24)] p-6 space-y-4"
+      >
+        <h2 className="font-display text-xl font-medium text-[#141A16]">Profile &amp; Guardrails</h2>
         <div>
-          <label className="block text-xs font-medium text-[#242A26]/70 mb-1">Name</label>
+          <label className="block text-xs font-semibold text-[#141A16]/78 mb-1">Name</label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-[#242A26]/15 bg-[#FDFBF7] text-sm"
+            className="w-full px-3 py-2 rounded-xl border border-white/80 bg-white/66 backdrop-blur-md text-sm text-[#141A16] focus:outline-none focus:bg-white/92 focus:ring-2 focus:ring-[#34523A]/25"
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-[#242A26]/70 mb-1">City</label>
+            <label className="block text-xs font-semibold text-[#141A16]/78 mb-1">City</label>
             <select
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#242A26]/15 bg-[#FDFBF7] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-white/80 bg-white/66 backdrop-blur-md text-sm text-[#141A16] focus:outline-none focus:bg-white/92 focus:ring-2 focus:ring-[#34523A]/25"
             >
               {CITIES.map((c) => (
                 <option key={c} value={c}>
@@ -90,11 +93,11 @@ export function ProfileView({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#242A26]/70 mb-1">Diet</label>
+            <label className="block text-xs font-semibold text-[#141A16]/78 mb-1">Diet</label>
             <select
               value={diet}
               onChange={(e) => setDiet(e.target.value as Diet)}
-              className="w-full px-3 py-2 rounded-xl border border-[#242A26]/15 bg-[#FDFBF7] text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-white/80 bg-white/66 backdrop-blur-md text-sm text-[#141A16] focus:outline-none focus:bg-white/92 focus:ring-2 focus:ring-[#34523A]/25"
             >
               <option value="veg">Vegetarian</option>
               <option value="jain">Jain</option>
@@ -104,24 +107,24 @@ export function ProfileView({
           </div>
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#242A26]/70 mb-1">Delivery Address</label>
+          <label className="block text-xs font-semibold text-[#141A16]/78 mb-1">Delivery Address</label>
           <input
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-[#242A26]/15 bg-[#FDFBF7] text-sm"
+            className="w-full px-3 py-2 rounded-xl border border-white/80 bg-white/66 backdrop-blur-md text-sm text-[#141A16] focus:outline-none focus:bg-white/92 focus:ring-2 focus:ring-[#34523A]/25"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#242A26]/70 mb-1">Default Budget (₹)</label>
+          <label className="block text-xs font-semibold text-[#141A16]/78 mb-1">Default Budget (₹)</label>
           <input
             type="number"
             value={budget}
             onChange={(e) => setBudget(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-[#242A26]/15 bg-[#FDFBF7] text-sm"
+            className="w-full px-3 py-2 rounded-xl border border-white/80 bg-white/66 backdrop-blur-md text-sm text-[#141A16] focus:outline-none focus:bg-white/92 focus:ring-2 focus:ring-[#34523A]/25"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#242A26]/70 mb-1.5">Allergens</label>
+          <label className="block text-xs font-semibold text-[#141A16]/78 mb-1.5">Allergens</label>
           <div className="flex flex-wrap gap-1.5">
             {ALLERGENS.map((a) => {
               const active = allergens.includes(a);
@@ -132,8 +135,10 @@ export function ProfileView({
                   onClick={() =>
                     setAllergens((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]))
                   }
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium ${
-                    active ? "bg-[#46664B] text-white" : "bg-[#F4F1EA] text-[#242A26]/75"
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                    active
+                      ? "bg-[#34523A] text-white border-[#34523A]"
+                      : "bg-white/60 text-[#141A16]/82 border-white/75 hover:bg-white/88"
                   }`}
                 >
                   {a.replace("_", " ")}
@@ -144,31 +149,31 @@ export function ProfileView({
         </div>
         <button
           type="submit"
-          className="w-full py-2.5 rounded-xl bg-[#46664B] text-white text-sm font-medium hover:bg-[#3a553e]"
+          className="w-full py-2.5 rounded-xl bg-[#34523A]/95 text-white text-sm font-semibold hover:bg-[#27402C] shadow-[0_8px_20px_-8px_rgba(52,82,58,0.6)] transition cursor-pointer"
         >
           {saved ? "Saved!" : "Save Profile"}
         </button>
       </form>
 
-      <div className="bg-white rounded-2xl border border-[#242A26]/10 p-6 space-y-4">
+      <div className="bg-[#FFFDF9]/42 backdrop-blur-[20px] backdrop-saturate-[195%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/6 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(20,26,22,0.24)] p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold flex items-center gap-2">
-            <Key className="w-4 h-4 text-[#46664B]" /> MCP Access Tokens
+          <h2 className="font-display text-xl font-medium text-[#141A16] flex items-center gap-2">
+            <Key className="w-4 h-4 text-[#34523A]" /> MCP Access Tokens
           </h2>
           <button
             type="button"
             onClick={generateToken}
-            className="px-3 py-1.5 rounded-xl bg-[#46664B] text-white text-xs font-medium"
+            className="px-3 py-1.5 rounded-xl bg-[#34523A]/95 hover:bg-[#27402C] text-white text-xs font-semibold transition cursor-pointer"
           >
             New Token
           </button>
         </div>
 
         {newToken && (
-          <div className="p-3 rounded-xl bg-[#F4F1EA] space-y-1.5 text-xs">
-            <div className="font-semibold">Copy your new token (shown once):</div>
+          <div className="p-3 rounded-xl bg-white/68 border border-white/80 space-y-1.5 text-xs">
+            <div className="font-semibold text-[#141A16]">Copy your new token (shown once):</div>
             <div className="flex items-center gap-2">
-              <code className="flex-1 break-all bg-white p-2 rounded-lg border border-[#242A26]/10">
+              <code className="flex-1 break-all bg-white/88 p-2 rounded-lg border border-[#1E2420]/10">
                 {newToken}
               </code>
               <button
@@ -177,15 +182,15 @@ export function ProfileView({
                   void navigator.clipboard.writeText(newToken);
                   setCopied(true);
                 }}
-                className="p-2 rounded-lg bg-white border border-[#242A26]/10"
+                className="p-2 rounded-lg bg-white/88 border border-[#1E2420]/10 cursor-pointer"
               >
-                {copied ? <Check className="w-4 h-4 text-[#46664B]" /> : <Copy className="w-4 h-4" />}
+                {copied ? <Check className="w-4 h-4 text-[#34523A]" /> : <Copy className="w-4 h-4" />}
               </button>
             </div>
           </div>
         )}
 
-        <div className="p-3 rounded-xl bg-[#FDFBF7] border border-[#242A26]/10 text-xs space-y-1">
+        <div className="p-3 rounded-xl bg-white/62 border border-white/80 text-xs space-y-1 text-[#141A16]">
           <div className="font-semibold">Connect Cursor / Claude Desktop / MCP Inspector</div>
           <div>
             Endpoint: <code className="font-mono">{mcpUrl}</code>
@@ -197,11 +202,11 @@ export function ProfileView({
           {tokens.map((t) => (
             <div
               key={t.id}
-              className="flex items-center justify-between p-2.5 rounded-xl bg-[#FDFBF7] border border-[#242A26]/5 text-xs"
+              className="flex items-center justify-between p-2.5 rounded-xl bg-white/60 border border-white/75 text-xs"
             >
               <div>
-                <div className="font-medium">{t.label}</div>
-                <div className="text-[#242A26]/55">
+                <div className="font-medium text-[#141A16]">{t.label}</div>
+                <div className="text-[#141A16]/60">
                   {t.revokedAt ? "Revoked" : `Expires ${new Date(t.expiresAt).toLocaleDateString()}`}
                 </div>
               </div>
@@ -209,7 +214,7 @@ export function ProfileView({
                 <button
                   type="button"
                   onClick={() => revoke(t.id)}
-                  className="p-1.5 text-[#C8563E] hover:bg-[#E8735A]/10 rounded-lg"
+                  className="p-1.5 text-[#B43B22] hover:bg-[#E8735A]/15 rounded-lg transition cursor-pointer"
                   aria-label="Revoke token"
                 >
                   <Trash2 className="w-4 h-4" />
