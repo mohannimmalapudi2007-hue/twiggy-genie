@@ -270,29 +270,29 @@ export function OrbitDishShowcase({
       })}
 
       {/* 5 natural finishing garnishes tucked snugly near the hero bowl rim (zero white halos via bg-[#FAF6EE] + mix-blend-multiply) */}
-      {/* 1. Fresh mint sprig — nestled ~36px off the upper-left (10:30) rim */}
+      {/* 1. Fresh mint sprig — ~38px clear outside upper-left (10:30) rim at arrow target */}
       <img
         src="/dishes/garnish-mint.jpg"
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="absolute top-[16%] left-[14%] sm:top-[17%] sm:left-[12%] z-40 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[54px] sm:w-[74px] lg:w-[90px] -rotate-[22deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
+        className="absolute top-[19%] left-[10%] sm:top-[21%] sm:left-[10%] z-40 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[54px] sm:w-[74px] lg:w-[88px] -rotate-[22deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
       />
-      {/* 2. Red chilli slice — nestled near the lower-left (7:30) rim */}
+      {/* 2. Red chilli slice — ~26px clear outside lower-left (8:30) rim at arrow target */}
       <img
         src="/dishes/garnish-chilli.jpg"
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="absolute top-[81%] left-[13%] sm:top-[79%] sm:left-[12%] z-40 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[40px] sm:w-[54px] lg:w-[66px] rotate-[28deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
+        className="absolute top-[66%] left-[7%] sm:top-[67%] sm:left-[6%] z-40 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[40px] sm:w-[54px] lg:w-[64px] rotate-[28deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
       />
-      {/* 3. Roasted golden cashew — nestled ~36px off the upper-right (1:30) rim */}
+      {/* 3. Roasted golden cashew — moved per arrow down-right past upper coral arc */}
       <img
         src="/dishes/garnish-cashew.jpg"
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="hidden sm:block absolute top-[20%] left-[65%] lg:top-[19%] lg:left-[64%] z-40 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[54px] lg:w-[68px] rotate-[18deg] mix-blend-multiply brightness-[1.07] contrast-[1.08] select-none"
+        className="hidden sm:block absolute top-[30%] left-[72%] lg:top-[30%] lg:left-[72%] z-40 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[54px] lg:w-[68px] rotate-[18deg] mix-blend-multiply brightness-[1.07] contrast-[1.08] select-none"
       />
       {/* 4. Second smaller mint sprig — nestled just off the lower (6:30) rim */}
       <img

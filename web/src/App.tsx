@@ -11,6 +11,8 @@ import {
   Package,
   LogOut,
   ShoppingBag,
+  AlertTriangle,
+  X,
 } from "lucide-react";
 import { api } from "./api";
 import type { CartState, ChatMessage, Profile, ToolTraceEntry } from "./types";
@@ -70,7 +72,26 @@ export function App() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [listening, setListening] = useState(false);
+  const [budgetWarningOpen, setBudgetWarningOpen] = useState(false);
+  const lastWarnedOverTotalRef = useRef<number>(0);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  const activeBudgetCap = cart?.max_total ?? profile?.defaultBudget ?? null;
+  const cartTotal = cart?.total ?? 0;
+  const overBudgetAmount =
+    activeBudgetCap !== null && cartTotal > activeBudgetCap ? cartTotal - activeBudgetCap : 0;
+
+  useEffect(() => {
+    if (overBudgetAmount > 0) {
+      if (cartTotal > lastWarnedOverTotalRef.current) {
+        lastWarnedOverTotalRef.current = cartTotal;
+        setBudgetWarningOpen(true);
+      }
+    } else {
+      lastWarnedOverTotalRef.current = 0;
+      setBudgetWarningOpen(false);
+    }
+  }, [overBudgetAmount, cartTotal]);
 
   useEffect(() => {
     api
@@ -180,28 +201,40 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FDFBF7]">
-      <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-[#242A26]/10 px-4 py-3">
+    <div className="relative min-h-screen flex flex-col bg-[#FAF6EE] overflow-x-clip">
+      {/* Large atmospheric full-bleed background food photograph visible behind glassy Chat & Cart */}
+      {tab === "chat" && (
+        <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+          <img
+            src="/hero-bowl.jpg"
+            alt=""
+            className="w-full h-full object-cover object-[50%_62%] scale-[1.12] select-none opacity-95"
+          />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_48%,rgba(250,246,238,0.12)_0%,rgba(250,246,238,0.34)_65%,rgba(250,246,238,0.52)_100%)]" />
+        </div>
+      )}
+
+      <header className="relative z-20 sticky top-0 bg-[#FAF8F4]/72 backdrop-blur-xl backdrop-saturate-[160%] border-b border-white/75 px-4 py-3 shadow-[0_2px_20px_-10px_rgba(20,26,22,0.12)]">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#46664B] text-white flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#34523A] text-white flex items-center justify-center shadow-xs">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <div className="font-bold text-sm leading-tight">Twiggy Genie</div>
-              <div className="text-[11px] text-[#242A26]/60">
+              <div className="font-bold text-sm leading-tight text-[#141A16]">Twiggy Genie</div>
+              <div className="text-[11px] text-[#141A16]/65">
                 {profile.city} · {profile.diet}
                 {profile.allergens.length > 0 ? ` · no ${profile.allergens.join(", ")}` : ""}
               </div>
             </div>
           </div>
 
-          <nav className="flex items-center gap-1 bg-[#F4F1EA] p-1 rounded-xl text-xs font-medium">
+          <nav className="flex items-center gap-1 bg-white/55 border border-white/70 p-1 rounded-xl text-xs font-medium backdrop-blur-sm">
             <button
               type="button"
               onClick={() => setTab("chat")}
-              className={`px-3 py-1.5 rounded-lg transition ${
-                tab === "chat" ? "bg-white text-[#242A26] shadow-xs" : "text-[#242A26]/65"
+              className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                tab === "chat" ? "bg-white/92 text-[#141A16] shadow-xs" : "text-[#141A16]/68 hover:text-[#141A16]"
               }`}
             >
               Genie Chat
@@ -209,8 +242,8 @@ export function App() {
             <button
               type="button"
               onClick={() => setTab("orders")}
-              className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1 ${
-                tab === "orders" ? "bg-white text-[#242A26] shadow-xs" : "text-[#242A26]/65"
+              className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer ${
+                tab === "orders" ? "bg-white/92 text-[#141A16] shadow-xs" : "text-[#141A16]/68 hover:text-[#141A16]"
               }`}
             >
               <Package className="w-3.5 h-3.5" />
@@ -219,8 +252,8 @@ export function App() {
             <button
               type="button"
               onClick={() => setTab("profile")}
-              className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1 ${
-                tab === "profile" ? "bg-white text-[#242A26] shadow-xs" : "text-[#242A26]/65"
+              className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer ${
+                tab === "profile" ? "bg-white/92 text-[#141A16] shadow-xs" : "text-[#141A16]/68 hover:text-[#141A16]"
               }`}
             >
               <User className="w-3.5 h-3.5" />
@@ -232,7 +265,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setMobileCartOpen((o) => !o)}
-              className="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#F4F1EA] text-xs font-medium"
+              className="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/70 border border-white/80 text-xs font-medium cursor-pointer"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               {cart?.items.length ?? 0}
@@ -244,7 +277,7 @@ export function App() {
                 setProfile(null);
               }}
               aria-label="Sign out"
-              className="p-2 rounded-xl text-[#242A26]/60 hover:bg-[#F4F1EA]"
+              className="p-2 rounded-xl text-[#141A16]/65 hover:bg-white/70 cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -252,18 +285,20 @@ export function App() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         {tab === "chat" && (
           <div className="max-w-6xl mx-auto p-4 grid md:grid-cols-3 gap-6 h-[calc(100vh-70px)]">
-            <div className="md:col-span-2 bg-white rounded-2xl border border-[#242A26]/10 shadow-sm flex flex-col overflow-hidden">
+            <div className="md:col-span-2 bg-[#FAF8F4]/58 backdrop-blur-[20px] backdrop-saturate-[185%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/8 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.92),0_22px_54px_-22px_rgba(20,26,22,0.24)] flex flex-col overflow-hidden">
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {messages.length === 0 && (
                   <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-3">
-                    <div className="w-12 h-12 rounded-2xl bg-[#F4F1EA] text-[#46664B] flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-2xl bg-white/75 border border-white/85 text-[#34523A] flex items-center justify-center shadow-xs">
                       <Sparkles className="w-6 h-6" />
                     </div>
-                    <h2 className="text-lg font-semibold">What are you craving in {profile.city}?</h2>
-                    <p className="text-sm text-[#242A26]/65">
+                    <h2 className="font-display text-2xl font-medium text-[#141A16]">
+                      What are you craving in {profile.city}?
+                    </h2>
+                    <p className="text-sm text-[#141A16]/72">
                       Try: &ldquo;Order something spicy under ₹300 that arrives in 30 minutes&rdquo;
                     </p>
                   </div>
@@ -277,16 +312,16 @@ export function App() {
                     <div
                       className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${
                         m.role === "user"
-                          ? "bg-[#46664B] text-white"
-                          : "bg-[#F4F1EA] text-[#242A26]"
+                          ? "bg-[#34523A]/95 text-white shadow-sm"
+                          : "bg-white/80 backdrop-blur-md border border-white/85 text-[#141A16] shadow-[0_4px_16px_-8px_rgba(20,26,22,0.12)]"
                       }`}
                     >
                       <div className="whitespace-pre-wrap">{m.content}</div>
                       {m.toolTrace && <ToolTraceAccordion trace={m.toolTrace} />}
 
                       {m.preview && (
-                        <div className="mt-3 p-3 rounded-xl bg-white border border-[#242A26]/10 space-y-2 text-xs">
-                          <div className="font-semibold text-sm text-[#242A26]">
+                        <div className="mt-3 p-3 rounded-xl bg-white/90 border border-[#1E2420]/10 space-y-2 text-xs">
+                          <div className="font-semibold text-sm text-[#141A16]">
                             Order Preview · {m.preview.restaurant.name}
                           </div>
                           {m.preview.items.map((it) => (
@@ -297,16 +332,16 @@ export function App() {
                               <span>₹{it.line_total}</span>
                             </div>
                           ))}
-                          <div className="flex justify-between font-bold pt-1.5 border-t border-[#242A26]/10">
+                          <div className="flex justify-between font-bold pt-1.5 border-t border-[#1E2420]/10">
                             <span>Total (ETA {m.preview.eta_minutes} min)</span>
                             <span>₹{m.preview.total}</span>
                           </div>
-                          <div className="text-[#242A26]/60">{m.preview.allergen_note}</div>
+                          <div className="text-[#141A16]/65">{m.preview.allergen_note}</div>
                           <button
                             type="button"
                             disabled={sending}
                             onClick={() => sendMessage("yes", true)}
-                            className="w-full py-2 rounded-lg bg-[#46664B] text-white font-medium flex items-center justify-center gap-1.5"
+                            className="w-full py-2 rounded-lg bg-[#34523A] text-white font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <CheckCircle2 className="w-4 h-4" />
                             Confirm Order
@@ -320,7 +355,7 @@ export function App() {
                             type="button"
                             disabled={sending}
                             onClick={() => sendMessage("yes", true)}
-                            className="w-full py-2 rounded-lg bg-[#C8563E] text-white text-xs font-medium"
+                            className="w-full py-2 rounded-lg bg-[#C8563E] text-white text-xs font-medium cursor-pointer"
                           >
                             Confirm High-Value Order (&gt; ₹2,000)
                           </button>
@@ -337,16 +372,16 @@ export function App() {
                   e.preventDefault();
                   void sendMessage(input);
                 }}
-                className="p-3 border-t border-[#242A26]/10 flex items-center gap-2 bg-white"
+                className="p-3 border-t border-white/75 flex items-center gap-2 bg-white/48 backdrop-blur-md"
               >
                 <button
                   type="button"
                   onClick={toggleVoice}
                   aria-label="Voice input"
-                  className={`p-2.5 rounded-xl border transition ${
+                  className={`p-2.5 rounded-xl border transition cursor-pointer ${
                     listening
                       ? "bg-[#E8735A] text-white border-[#E8735A]"
-                      : "bg-[#F4F1EA] text-[#242A26]/70 border-transparent"
+                      : "bg-white/75 text-[#141A16]/75 border-white/80 hover:bg-white"
                   }`}
                 >
                   {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -355,12 +390,12 @@ export function App() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask Genie to find food, swap a dish, or track your order..."
-                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#242A26]/15 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B8F71]"
+                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-white/76 border border-white/85 text-sm text-[#141A16] placeholder:text-[#141A16]/48 focus:outline-none focus:bg-white/95 focus:ring-2 focus:ring-[#34523A]/35"
                 />
                 <button
                   type="submit"
                   disabled={sending || !input.trim()}
-                  className="px-4 py-2.5 rounded-xl bg-[#46664B] text-white text-sm font-medium flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-4 py-2.5 rounded-xl bg-[#34523A]/95 hover:bg-[#27402C] text-white text-sm font-semibold flex items-center gap-1.5 disabled:opacity-50 transition cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                   Send
@@ -381,12 +416,12 @@ export function App() {
             </div>
 
             {mobileCartOpen && (
-              <div className="md:hidden fixed inset-0 z-30 bg-black/30 flex items-end">
-                <div className="w-full max-h-[80vh] bg-white rounded-t-2xl p-4 overflow-y-auto">
+              <div className="md:hidden fixed inset-0 z-30 bg-[#1E2420]/20 backdrop-blur-sm flex items-end">
+                <div className="w-full max-h-[82vh] bg-[#FAF8F4]/78 backdrop-blur-2xl rounded-t-3xl border-t border-white/80 p-4 overflow-y-auto">
                   <button
                     type="button"
                     onClick={() => setMobileCartOpen(false)}
-                    className="mb-2 text-xs font-medium text-[#242A26]/60"
+                    className="mb-2 text-xs font-semibold text-[#141A16]/70 cursor-pointer"
                   >
                     Close Cart
                   </button>
@@ -409,6 +444,75 @@ export function App() {
         {tab === "orders" && <OrdersView initialOrderId={activeOrderId} />}
         {tab === "profile" && <ProfileView profile={profile} onProfileUpdated={setProfile} />}
       </main>
+
+      {/* Frosted-glass over-budget warning popup */}
+      {budgetWarningOpen && activeBudgetCap !== null && overBudgetAmount > 0 && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E2420]/18 backdrop-blur-[4px]"
+          onClick={() => setBudgetWarningOpen(false)}
+          role="alertdialog"
+          aria-modal="true"
+          aria-label="Cart exceeds your budget"
+        >
+          <div
+            className="relative w-full max-w-[400px] rounded-[26px] bg-[#FAF8F4]/72 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/85 ring-1 ring-[#E8735A]/30 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_28px_80px_-20px_rgba(20,26,22,0.34)] p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setBudgetWarningOpen(false)}
+              aria-label="Dismiss warning"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/70 hover:bg-white border border-white/80 text-[#141A16]/70 flex items-center justify-center transition cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-start gap-3 pr-8">
+              <div className="w-10 h-10 rounded-2xl bg-[#E8735A]/18 border border-[#E8735A]/35 text-[#B43B22] flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="font-display text-[21px] font-medium text-[#141A16] leading-tight">
+                  Over your budget
+                </h2>
+                <p className="text-[13px] text-[#141A16]/74 mt-1.5 leading-relaxed">
+                  Your cart total is <strong className="text-[#141A16]">₹{cartTotal}</strong>,
+                  which exceeds your budget of{" "}
+                  <strong className="text-[#141A16]">₹{activeBudgetCap}</strong> by{" "}
+                  <strong className="text-[#A83720]">₹{overBudgetAmount}</strong>.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 p-3 rounded-xl bg-white/68 border border-white/80 flex items-center justify-between text-xs">
+              <span className="text-[#141A16]/68">Cart total vs budget</span>
+              <span className="font-semibold text-[#A83720]">
+                ₹{cartTotal} / ₹{activeBudgetCap}
+              </span>
+            </div>
+
+            <div className="mt-5 flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                onClick={() => setBudgetWarningOpen(false)}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-white/80 hover:bg-white border border-[#1E2420]/12 text-[#141A16] text-[13px] font-semibold transition cursor-pointer"
+              >
+                Review cart
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setBudgetWarningOpen(false);
+                  void sendMessage(`Please suggest options to keep my order within ₹${activeBudgetCap}`);
+                }}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[#34523A] hover:bg-[#27402C] text-white text-[13px] font-semibold transition cursor-pointer"
+              >
+                Find cheaper options
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
