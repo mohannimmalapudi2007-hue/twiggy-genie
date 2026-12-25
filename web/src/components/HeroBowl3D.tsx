@@ -51,17 +51,17 @@ export function HeroBowl3D({
     window.addEventListener("resize", resize);
 
     const makeVapor = (randomStart = false): VaporParticle => ({
-      x: (Math.random() - 0.5) * 0.44,
-      y: randomStart ? -0.04 - Math.random() * 0.68 : -0.02 - Math.random() * 0.06,
-      vy: 0.0020 + Math.random() * 0.0020,
+      x: (Math.random() - 0.5) * 0.42,
+      y: randomStart ? -0.1 - Math.random() * 0.78 : -0.06 - Math.random() * 0.08,
+      vy: 0.0022 + Math.random() * 0.0022,
       life: randomStart ? Math.random() * 190 : 0,
-      maxLife: 160 + Math.random() * 110,
-      size: 18 + Math.random() * 24,
+      maxLife: 160 + Math.random() * 120,
+      size: 20 + Math.random() * 28,
       swayOffset: Math.random() * Math.PI * 2,
-      swayAmp: 0.045 + Math.random() * 0.07,
+      swayAmp: 0.045 + Math.random() * 0.075,
     });
 
-    const vaporParticles: VaporParticle[] = Array.from({ length: 44 }, () =>
+    const vaporParticles: VaporParticle[] = Array.from({ length: 48 }, () =>
       makeVapor(true)
     );
 
@@ -69,7 +69,7 @@ export function HeroBowl3D({
       ctx.clearRect(0, 0, width, height);
       const cx = width * 0.5;
       const vaporBaseY = height * 0.45;
-      const radius = Math.min(width, height) * 0.38;
+      const radius = Math.min(width, height) * 0.44;
 
       for (const vp of vaporParticles) {
         if (!prefersReduced) {
@@ -81,13 +81,13 @@ export function HeroBowl3D({
         }
         const progress = vp.life / vp.maxLife;
         const fadeIn = Math.min(1, progress * 3.5);
-        const fadeOut = Math.pow(1 - progress, 1.5);
-        const opacity = fadeIn * fadeOut * 0.58;
+        const fadeOut = Math.pow(1 - progress, 1.35);
+        const opacity = fadeIn * fadeOut * 0.65;
 
-        const sway = Math.sin(time * 1.1 + vp.swayOffset + progress * 4.0) * vp.swayAmp;
-        const px = cx + (vp.x + sway) * radius * 0.95;
-        const py = vaporBaseY + vp.y * radius * 1.08;
-        const r = vp.size * (0.65 + progress * 1.15) * (radius / 160);
+        const sway = Math.sin(time * 1.15 + vp.swayOffset + progress * 4.2) * vp.swayAmp;
+        const px = cx + (vp.x + sway) * radius * 1.15;
+        const py = vaporBaseY + vp.y * radius * 1.35;
+        const r = vp.size * (0.7 + progress * 1.35) * (radius / 180);
 
         const grad = ctx.createRadialGradient(px, py, 0, px, py, r);
         grad.addColorStop(0, `rgba(255, 255, 255, ${opacity.toFixed(3)})`);
