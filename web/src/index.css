@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --bg-warm: #FDFBF7;
+  --bg-warm: #FAF6EE;
   --surface: #FFFFFF;
-  --soft-neutral: #F4F1EA;
-  --brand-sage: #6B8F71;
-  --brand-sage-dark: #3F5E44;
+  --soft-neutral: #F3EFE7;
+  --brand-sage: #5E8264;
+  --brand-sage-dark: #34523A;
   --accent-coral: #E8735A;
-  --accent-coral-dark: #C8563E;
-  --ink: #242A26;
+  --accent-coral-dark: #C2533B;
+  --ink: #1E2420;
 }
 
 body {
@@ -22,33 +22,127 @@ body {
   font-optical-sizing: auto;
 }
 
-.landing-canvas {
-  background-color: #FDFBF7;
-  background-image:
-    radial-gradient(640px circle at 12% 18%, rgba(107, 143, 113, 0.11), transparent 60%),
-    radial-gradient(520px circle at 88% 82%, rgba(232, 115, 90, 0.08), transparent 60%);
+/* Vertical outlined editorial watermark inside the dish ring */
+.orbit-watermark {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: transparent;
+  -webkit-text-stroke: 1.4px rgba(232, 115, 90, 0.28);
+  user-select: none;
 }
 
-.hero-bowl-mask {
-  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 52%, #000 56%, transparent 98%);
-  mask-image: radial-gradient(ellipse 68% 72% at 50% 52%, #000 56%, transparent 98%);
+@keyframes subtleRise {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-@keyframes heroFloat {
+@keyframes modalBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes fadeWord {
+  0% {
+    opacity: 0;
+    transform: rotate(180deg) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(180deg) translateY(0);
+  }
+}
+
+@keyframes gentleDriftA {
   0%, 100% {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-7px);
   }
 }
 
-.hero-float {
-  animation: heroFloat 6.5s ease-in-out infinite;
+@keyframes gentleDriftB {
+  0%, 100% {
+    transform: translateY(0px) rotate(45deg);
+  }
+  50% {
+    transform: translateY(6px) rotate(58deg);
+  }
+}
+
+.animate-rise {
+  animation: subtleRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-rise-delay {
+  animation: subtleRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdrop 0.2s ease-out both;
+}
+
+.animate-modal-pop {
+  animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-badge-pop {
+  animation: badgePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-word {
+  animation: fadeWord 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.orbit-float-slow {
+  animation: gentleDriftA 5.2s ease-in-out infinite;
+}
+
+.orbit-float-mid {
+  animation: gentleDriftB 4.1s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-float {
+  .animate-rise,
+  .animate-rise-delay,
+  .animate-modal-backdrop,
+  .animate-modal-pop,
+  .animate-badge-pop,
+  .animate-fade-word,
+  .orbit-float-slow,
+  .orbit-float-mid {
     animation: none;
   }
   * {
