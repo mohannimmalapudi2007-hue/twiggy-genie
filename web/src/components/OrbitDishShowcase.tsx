@@ -65,10 +65,15 @@ export const DISH_CATEGORIES: DishCategory[] = [
   },
 ];
 
+export const ORBIT_ROLL_MS = 1250;
+export const ORBIT_HOLD_MS = 250;
+
 /**
- * Circular 3D dish turntable ring anchored on the right side of the hero.
- * All four diet categories orbit smoothly around the coral ring one by one,
- * keeping each dish upright with layered 3D shadows and depth cues.
+ * Full-bleed right-side circular dish turntable:
+ * - Only ONE massive hero dish sits fully in view on the left arc of the coral ring.
+ * - The two neighboring dishes peek subtly in from the top-right and bottom-right edges.
+ * - The fourth dish sits completely off-screen to the right.
+ * - Dishes roll smoothly around the circular ring with a brief 0.25s pause between rolls.
  */
 export function OrbitDishShowcase({
   activeIndex,
@@ -89,79 +94,51 @@ export function OrbitDishShowcase({
 
   return (
     <div
-      className="relative w-full select-none flex flex-col items-center justify-center lg:justify-end"
+      className="relative w-full h-full select-none flex flex-col items-center justify-center"
       onMouseEnter={() => onHoverChange(true)}
       onMouseLeave={() => onHoverChange(false)}
     >
-      <div className="relative w-full h-[310px] sm:h-[460px] lg:h-[540px] flex items-center justify-center lg:justify-end">
-        {/* Orbit coordinate space centered inside mobile viewport, pulled gracefully right on desktop */}
-        <div className="relative w-[224px] h-[224px] translate-x-[14%] sm:translate-x-[6%] sm:w-[390px] sm:h-[390px] lg:w-[480px] lg:h-[480px] lg:translate-x-[16%] xl:translate-x-[20%] shrink-0">
-          {/* Architectural bold curved coral ring (echoing the sculptural arc motif) */}
+      {/* Clipped viewport band for the sweeping giant ring and peeking top/bottom edge bowls */}
+      <div className="relative w-full h-[360px] sm:h-[520px] lg:h-[700px] xl:h-[740px] overflow-hidden">
+        {/* Giant ring centered right on the far-right viewport edge so 1 bowl is full and 2 peek at top/bottom edges */}
+        <div
+          className="absolute top-1/2 -translate-y-1/2 right-[-190px] sm:right-[-250px] lg:right-[-330px] xl:right-[-375px] w-[330px] h-[330px] sm:w-[500px] sm:h-[500px] lg:w-[700px] lg:h-[700px] xl:w-[760px] xl:h-[760px]"
+        >
+          {/* Bold sweeping coral ring */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 rounded-full border-[24px] sm:border-[42px] lg:border-[54px] border-[#E8735A] shadow-[inset_0_8px_28px_rgba(140,48,30,0.14),0_20px_55px_-28px_rgba(232,115,90,0.45)]"
+            className="absolute inset-0 rounded-full border-[32px] sm:border-[48px] lg:border-[64px] xl:border-[72px] border-[#E8735A] shadow-[inset_0_10px_36px_rgba(140,48,30,0.14),0_24px_64px_-28px_rgba(232,115,90,0.42)]"
           />
 
-          {/* Inner soft cream fill disc for crisp figure-ground contrast */}
+          {/* Soft cream inner disc */}
           <div
             aria-hidden="true"
-            className="absolute inset-[24px] sm:inset-[42px] lg:inset-[54px] rounded-full bg-[#FAF6EE]"
+            className="absolute inset-[32px] sm:inset-[48px] lg:inset-[64px] xl:inset-[72px] rounded-full bg-[#FAF6EE]"
           />
 
-          {/* Delicate rotating dashed orbital guide ring connecting all 4 dishes */}
+          {/* Delicate rotating dashed orbital guide track */}
           <div
             aria-hidden="true"
-            className="absolute -inset-[8px] sm:-inset-[14px] rounded-full border border-dashed border-[#34523A]/20 pointer-events-none transition-transform duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{ transform: `rotate(${rotationStep * -90}deg)` }}
+            className="absolute -inset-[10px] sm:-inset-[16px] rounded-full border border-dashed border-[#34523A]/20 pointer-events-none"
+            style={{
+              transform: `rotate(${rotationStep * -90}deg)`,
+              transition: `transform ${ORBIT_ROLL_MS}ms cubic-bezier(0.32, 0.72, 0, 1)`,
+            }}
           />
 
-          {/* Vertical outlined editorial watermark cleanly inside the flat cream interior */}
-          <div
-            aria-hidden="true"
-            className="hidden sm:flex absolute right-[76px] lg:right-[104px] top-1/2 -translate-y-1/2 pointer-events-none items-center justify-center z-0"
-          >
-            <span
-              key={activeDish.id}
-              className="orbit-watermark font-display font-semibold uppercase tracking-[0.09em] text-[21px] lg:text-[25px] leading-none whitespace-nowrap animate-fade-word"
-            >
-              {activeDish.label}
-            </span>
-          </div>
-
-          {/* Soft ambient floating spice herbs subtly accenting the left rim */}
-          <span
-            aria-hidden="true"
-            className="hidden sm:block absolute left-[-24%] top-[14%] w-2.5 h-2.5 rounded-full bg-[#E8735A]/75 shadow-sm orbit-float-slow"
-          />
-          <span
-            aria-hidden="true"
-            className="hidden sm:block absolute left-[-32%] top-[36%] w-3 h-1.5 rounded-full bg-[#5E8264]/70 rotate-45 orbit-float-mid"
-          />
-          <span
-            aria-hidden="true"
-            className="hidden sm:block absolute left-[-20%] bottom-[16%] w-2 h-2 rounded-full bg-[#D48A1E]/70 orbit-float-mid"
-          />
-          <span
-            aria-hidden="true"
-            className="hidden sm:block absolute left-[-33%] bottom-[38%] w-2.5 h-1 rounded-full bg-[#34523A]/55 -rotate-12 orbit-float-slow"
-          />
-
-          {/* Circular rotating stage carrying all 4 3D dishes around the ring */}
-          <div className="absolute inset-0 z-10" style={{ perspective: "1200px" }}>
+          {/* Circular rotating stage carrying all 4 massive 3D stoneware bowls */}
+          <div className="absolute inset-0 z-10" style={{ perspective: "1400px" }}>
             {DISH_CATEGORIES.map((dish, idx) => {
-              // Active dish always sits at 180deg (far LEFT spotlight facing the headline).
-              // Using continuous rotationStep keeps rotation smooth & always circular.
               const angleDeg = 180 + (idx - rotationStep) * 90;
               const norm = ((idx - activeIndex) % 4 + 4) % 4;
               const isActive = norm === 0;
               const isRightBack = norm === 2;
 
-              // Slight 3D tilt for side dishes while keeping the spotlight dish flat & monumental
-              const tiltX = norm === 1 ? 8 : norm === 3 ? -8 : 0;
-              const tiltY = isActive ? 0 : isRightBack ? -12 : 10;
-              const scale = isActive ? 1 : isRightBack ? 0.28 : 0.36;
-              const opacity = isActive ? 1 : isRightBack ? 0.45 : 0.96;
-              const zIndex = isActive ? 30 : isRightBack ? 10 : 20;
+              // Active hero bowl is monumental (scale 1); top/bottom edge peekers stay very large (0.86);
+              // back 4th dish stays tucked completely off-screen right. Solid opacity avoids ghosting mid-roll.
+              const scale = isActive ? 1 : isRightBack ? 0.72 : 0.86;
+              const opacity = isRightBack ? 0 : 1;
+              const zIndex = isActive ? 30 : isRightBack ? 5 : 20;
 
               return (
                 <div
@@ -169,11 +146,10 @@ export function OrbitDishShowcase({
                   style={{
                     transform: `rotate(${angleDeg}deg)`,
                     zIndex,
-                    transition: "transform 950ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    transition: `transform ${ORBIT_ROLL_MS}ms cubic-bezier(0.32, 0.72, 0, 1)`,
                   }}
                   className="absolute inset-0 pointer-events-none"
                 >
-                  {/* Explicit anchor at circumference (right center of orbit circle); button uses shrink-0 so it never collapses */}
                   <div className="absolute top-1/2 right-0 w-0 h-0 flex items-center justify-center">
                     <button
                       type="button"
@@ -181,18 +157,17 @@ export function OrbitDishShowcase({
                       aria-label={`View ${dish.label} dish: ${dish.dishTitle}`}
                       aria-pressed={isActive}
                       style={{
-                        transform: `rotate(${-angleDeg}deg) scale(${scale}) perspective(900px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`,
+                        transform: `rotate(${-angleDeg}deg) scale(${scale})`,
                         opacity,
-                        transition:
-                          "transform 950ms cubic-bezier(0.22, 1, 0.36, 1), opacity 650ms ease, box-shadow 650ms ease",
+                        transition: `transform ${ORBIT_ROLL_MS}ms cubic-bezier(0.32, 0.72, 0, 1), opacity 650ms ease, box-shadow 650ms ease`,
                       }}
-                      className={`pointer-events-auto shrink-0 relative rounded-full p-0 bg-[#232729] cursor-pointer group focus:outline-none focus-visible:ring-4 focus-visible:ring-[#34523A]/35 w-[166px] h-[166px] sm:w-[265px] sm:h-[265px] lg:w-[320px] lg:h-[320px] ${
+                      className={`pointer-events-auto shrink-0 relative rounded-full p-0 bg-[#232729] cursor-pointer group focus:outline-none focus-visible:ring-4 focus-visible:ring-[#34523A]/35 w-[228px] h-[228px] sm:w-[320px] sm:h-[320px] lg:w-[420px] lg:h-[420px] xl:w-[460px] xl:h-[460px] ${
                         isActive
-                          ? "shadow-[0_28px_56px_-14px_rgba(25,32,27,0.44),0_10px_22px_-8px_rgba(25,32,27,0.28)]"
-                          : "shadow-[0_22px_42px_-12px_rgba(25,32,27,0.34)] ring-[6px] ring-white/90 hover:brightness-105"
+                          ? "shadow-[0_42px_88px_-18px_rgba(25,32,27,0.46),0_16px_32px_-12px_rgba(25,32,27,0.28)]"
+                          : "shadow-[0_26px_54px_-14px_rgba(25,32,27,0.34)] hover:brightness-105"
                       }`}
                     >
-                      {/* Inner bowl photo clipped precisely to the dark stoneware rim — zero white ring or boxy edges */}
+                      {/* Inner photo clipped precisely to the dark stoneware ceramic rim */}
                       <div className="relative w-full h-full rounded-full overflow-hidden bg-[#232729]">
                         <img
                           src={dish.image}
@@ -200,25 +175,12 @@ export function OrbitDishShowcase({
                           draggable={false}
                           className="w-full h-full object-cover scale-[1.37] select-none transition-transform duration-700 group-hover:scale-[1.41]"
                         />
-                        {/* Subtle 3D overhead rim lighting highlight */}
+                        {/* Realistic 3D overhead plate lighting sheen */}
                         <div
                           aria-hidden="true"
-                          className="absolute inset-0 rounded-full pointer-events-none bg-[radial-gradient(circle_at_30%_26%,rgba(255,255,255,0.2)_0%,rgba(255,255,255,0)_44%,rgba(12,16,13,0.22)_100%)]"
+                          className="absolute inset-0 rounded-full pointer-events-none bg-[radial-gradient(circle_at_28%_24%,rgba(255,255,255,0.22)_0%,rgba(255,255,255,0)_44%,rgba(12,16,13,0.22)_100%)]"
                         />
                       </div>
-
-                      {/* Crisp diet pill anchored neatly over the side bowl rim so it never collides with the footer */}
-                      {!isActive && !isRightBack && (
-                        <div
-                          className="absolute left-1/2 -translate-x-1/2 -bottom-6 whitespace-nowrap px-7 py-2.5 rounded-full bg-white shadow-xl border border-[#1E2420]/10 text-[30px] sm:text-[32px] font-semibold tracking-tight text-[#1E2420] flex items-center gap-3.5"
-                        >
-                          <span
-                            className="w-4.5 h-4.5 rounded-full shrink-0"
-                            style={{ backgroundColor: dish.dotColor }}
-                          />
-                          {dish.shortLabel}
-                        </div>
-                      )}
                     </button>
                   </div>
                 </div>
@@ -226,47 +188,50 @@ export function OrbitDishShowcase({
             })}
           </div>
 
-          {/* Sculptural floating circular badge overlapping the lower-right rim of the active dish */}
+          {/* Floating circular category badge resting on the lower-right rim of the hero bowl */}
           <div
             key={`badge-${activeDish.id}`}
             style={{ backgroundColor: activeDish.accent }}
-            className="absolute left-[11%] sm:left-[10%] lg:left-[8%] bottom-[9%] sm:bottom-[10%] lg:bottom-[11%] z-40 w-[64px] h-[64px] sm:w-[92px] sm:h-[92px] lg:w-[96px] lg:h-[96px] rounded-full text-white shadow-[0_16px_34px_-10px_rgba(30,36,32,0.42)] ring-3 sm:ring-4 ring-[#FAF6EE] flex flex-col items-center justify-center text-center px-1.5 animate-badge-pop pointer-events-none"
+            className="absolute left-[-6%] sm:left-[8%] lg:left-[12%] xl:left-[13%] bottom-[12%] sm:bottom-[17%] lg:bottom-[19%] z-40 w-[72px] h-[72px] sm:w-[98px] sm:h-[98px] lg:w-[114px] lg:h-[114px] rounded-full text-white shadow-[0_18px_38px_-10px_rgba(30,36,32,0.44)] ring-4 ring-[#FAF6EE] flex flex-col items-center justify-center text-center px-2 animate-badge-pop pointer-events-none"
           >
-            <span className="font-display text-[13px] sm:text-[18px] lg:text-[19px] font-medium leading-none">
+            <span className="font-display text-[15px] sm:text-[19px] lg:text-[22px] font-medium leading-none">
               {activeDish.badgeTop}
             </span>
-            <span className="text-[8.5px] sm:text-[10px] lg:text-[10.5px] font-medium tracking-wide text-white/90 mt-0.5 sm:mt-1 leading-tight">
+            <span className="text-[9.5px] sm:text-[10.5px] lg:text-[11.5px] font-medium tracking-wide text-white/92 mt-1 leading-tight">
               {activeDish.badgeSub}
             </span>
           </div>
+        </div>
 
-          {/* Desktop discrete circular orbit navigation arrows below the featured spotlight bowl */}
-          <div className="hidden lg:flex absolute left-[-26%] bottom-[0%] z-40 items-center gap-2">
-            <button
-              type="button"
-              onClick={onPrev}
-              aria-label="Previous dish"
-              className="w-9 h-9 rounded-full bg-white hover:bg-[#F3EFE7] text-[#1E2420] border border-[#1E2420]/10 shadow-sm flex items-center justify-center transition cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={onNext}
-              aria-label="Next dish"
-              className="w-9 h-9 rounded-full bg-white hover:bg-[#F3EFE7] text-[#1E2420] border border-[#1E2420]/10 shadow-sm flex items-center justify-center transition cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <span className="ml-1 text-[12px] font-medium text-[#1E2420]/62 whitespace-nowrap">
-              {activeDish.dishTitle}
-            </span>
-          </div>
+        {/* Desktop navigation controls cleanly tucked below the giant hero bowl */}
+        <div className="hidden lg:flex items-center gap-2.5 absolute bottom-5 left-4 xl:left-6 z-40">
+          <button
+            type="button"
+            onClick={onPrev}
+            aria-label="Previous dish"
+            className="w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#1E2420] border border-[#1E2420]/10 shadow-sm flex items-center justify-center transition cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            aria-label="Next dish"
+            className="w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#1E2420] border border-[#1E2420]/10 shadow-sm flex items-center justify-center transition cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+          <span
+            key={activeDish.id}
+            className="ml-1 px-3 py-1 rounded-full bg-white/85 backdrop-blur-xs border border-[#1E2420]/8 text-[12.5px] font-medium text-[#1E2420]/78 whitespace-nowrap"
+          >
+            {activeDish.dishTitle}
+          </span>
         </div>
       </div>
 
-      {/* Mobile & tablet navigation bar cleanly below the orbit ring — zero overlap with satellite bowls */}
-      <div className="flex lg:hidden items-center justify-center gap-2.5 mt-4 relative z-40">
+      {/* Mobile & tablet navigation bar cleanly below the clipped orbit stage */}
+      <div className="flex lg:hidden items-center justify-center gap-2.5 pt-3 pb-1 relative z-40">
         <button
           type="button"
           onClick={onPrev}
@@ -275,7 +240,7 @@ export function OrbitDishShowcase({
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
-        <span className="text-[12.5px] font-medium text-[#1E2420]/70 min-w-[140px] text-center">
+        <span className="text-[12.5px] font-medium text-[#1E2420]/75 min-w-[146px] text-center">
           {activeDish.dishTitle}
         </span>
         <button
