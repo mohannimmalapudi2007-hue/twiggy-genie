@@ -23,7 +23,7 @@ const ALLERGENS: Array<{ value: string; label: string }> = [
 ];
 
 const GLASS_INPUT_CLASS =
-  "w-full px-3.5 py-2.5 rounded-xl border border-white/85 bg-white/78 backdrop-blur-md text-[13.5px] text-[#141A16] placeholder:text-[#141A16]/48 shadow-[inset_0_1px_2px_rgba(20,26,22,0.04)] transition focus:outline-none focus:bg-white/95 focus:border-[#34523A] focus:ring-3 focus:ring-[#34523A]/18";
+  "w-full px-3.5 py-2.5 rounded-xl border border-white/80 bg-white/68 backdrop-blur-md text-[13.5px] text-[#0F1511] placeholder:text-[#141A16]/50 shadow-[inset_0_1px_2px_rgba(20,26,22,0.04)] transition focus:outline-none focus:bg-white/92 focus:border-[#34523A] focus:ring-3 focus:ring-[#34523A]/18";
 
 function PasswordInput({
   id,
@@ -213,7 +213,7 @@ export function AuthModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#1E2420]/16 backdrop-blur-[5px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#1E2420]/10 backdrop-blur-[3.5px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -225,9 +225,9 @@ export function AuthModal({
             : "Reset password"
       }
     >
-      {/* Frosted liquid-glass card: vibrant blurred food glows through while every label stays razor sharp */}
+      {/* Balanced frosted-glass card: noticeably glassy without sacrificing readability */}
       <div
-        className="relative w-full max-w-[432px] max-h-[92vh] overflow-y-auto rounded-[28px] bg-[#FAF8F4]/68 backdrop-blur-[28px] backdrop-saturate-[180%] border border-white/80 ring-1 ring-[#1E2420]/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_32px_90px_-22px_rgba(20,26,22,0.32)] p-6 sm:p-7"
+        className="relative w-full max-w-[432px] max-h-[92vh] overflow-y-auto rounded-[28px] bg-[#FAF8F4]/54 backdrop-blur-[18px] backdrop-saturate-[190%] border border-white/85 ring-1 ring-[#1E2420]/10 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_28px_80px_-20px_rgba(20,26,22,0.3)] p-6 sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -465,7 +465,7 @@ export function AuthModal({
                     id="modal-auth-city"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-white/85 bg-white/78 backdrop-blur-md text-[13px] text-[#141A16] focus:outline-none focus:bg-white/95 focus:border-[#34523A] focus:ring-3 focus:ring-[#34523A]/18"
+                    className="w-full px-3 py-2.5 rounded-xl border border-white/80 bg-white/68 backdrop-blur-md text-[13px] text-[#0F1511] focus:outline-none focus:bg-white/92 focus:border-[#34523A] focus:ring-3 focus:ring-[#34523A]/18"
                   >
                     {CITIES.map((c) => (
                       <option key={c} value={c}>
@@ -485,7 +485,7 @@ export function AuthModal({
                     id="modal-auth-diet"
                     value={diet}
                     onChange={(e) => setDiet(e.target.value as Diet)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-white/85 bg-white/78 backdrop-blur-md text-[13px] text-[#141A16] focus:outline-none focus:bg-white/95 focus:border-[#34523A] focus:ring-3 focus:ring-[#34523A]/18"
+                    className="w-full px-3 py-2.5 rounded-xl border border-white/80 bg-white/68 backdrop-blur-md text-[13px] text-[#0F1511] focus:outline-none focus:bg-white/92 focus:border-[#34523A] focus:ring-3 focus:ring-[#34523A]/18"
                   >
                     {DIETS.map((d) => (
                       <option key={d.value} value={d.value}>
@@ -528,7 +528,7 @@ export function AuthModal({
                         className={`px-2.5 py-1 rounded-lg text-[11.5px] font-medium border transition cursor-pointer ${
                           active
                             ? "bg-[#34523A] text-white border-[#34523A]"
-                            : "bg-white/72 text-[#141A16]/85 border-white/85 hover:bg-white/95"
+                            : "bg-white/62 text-[#0F1511]/88 border-white/80 hover:bg-white/90"
                         }`}
                       >
                         {a.label}

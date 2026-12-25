@@ -28,10 +28,10 @@ export const DISH_CATEGORIES: DishCategory[] = [
   },
   {
     id: "jain",
-    label: "Jain",
-    shortLabel: "Jain",
+    label: "Vegan",
+    shortLabel: "Vegan",
     dishTitle: "Sattvic Dal Khichdi",
-    badgeTop: "Jain",
+    badgeTop: "Vegan",
     accent: "#B87A1E",
     accentSoft: "#F6E9CE",
     dotColor: "#D48A1E",
@@ -62,7 +62,7 @@ export const DISH_CATEGORIES: DishCategory[] = [
 ];
 
 export const ORBIT_ROLL_MS = 1200;
-export const ORBIT_HOLD_MS = 650;
+export const ORBIT_HOLD_MS = 4000;
 
 function easeOutCubicQuart(t: number): number {
   return 1 - Math.pow(1 - t, 3.6);
@@ -165,7 +165,7 @@ export function OrbitDishShowcase({
   return (
     <div
       ref={stageRef}
-      className="relative w-full h-[380px] sm:h-[520px] lg:h-[700px] xl:h-[748px] overflow-hidden select-none"
+      className="relative w-full h-[380px] sm:h-[520px] lg:h-[700px] xl:h-[748px] overflow-hidden select-none bg-[#FAF6EE]"
       onMouseEnter={() => onHoverChange(true)}
       onMouseLeave={() => onHoverChange(false)}
     >
@@ -268,6 +268,48 @@ export function OrbitDishShowcase({
           </div>
         );
       })}
+
+      {/* 5 natural finishing garnishes placed directly in the stage stacking context so mix-blend-multiply erases white pixels seamlessly */}
+      {/* 1. Fresh mint sprig — upper-left open cream */}
+      <img
+        src="/dishes/garnish-mint.jpg"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="absolute top-[7%] left-[8%] sm:left-[9%] z-40 pointer-events-none w-[58px] sm:w-[78px] lg:w-[96px] -rotate-[22deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
+      />
+      {/* 2. Red chilli slice — lower-left airy pocket */}
+      <img
+        src="/dishes/garnish-chilli.jpg"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="absolute bottom-[13%] left-[9%] sm:left-[11%] z-40 pointer-events-none w-[44px] sm:w-[58px] lg:w-[70px] rotate-[28deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
+      />
+      {/* 3. Roasted golden cashew — open cream pocket between hero bowl and top-right bowl */}
+      <img
+        src="/dishes/garnish-cashew.jpg"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="hidden sm:block absolute top-[29%] right-[21%] lg:right-[20%] z-40 pointer-events-none w-[58px] lg:w-[72px] rotate-[18deg] mix-blend-multiply brightness-[1.07] contrast-[1.08] select-none"
+      />
+      {/* 4. Second smaller mint sprig — quiet lower-mid space beneath hero bowl */}
+      <img
+        src="/dishes/garnish-mint.jpg"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="hidden sm:block absolute bottom-[4%] left-[29%] lg:left-[26%] z-40 pointer-events-none w-[54px] lg:w-[68px] rotate-[58deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
+      />
+      {/* 5. Small red chilli slice — quiet right-side oval cream */}
+      <img
+        src="/dishes/garnish-chilli.jpg"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="absolute top-[51%] right-[11%] sm:right-[13%] z-40 pointer-events-none w-[38px] sm:w-[48px] lg:w-[56px] -rotate-[42deg] mix-blend-multiply brightness-[1.06] contrast-[1.06] select-none"
+      />
 
       {/* Floating circular badge on the lower-right rim of the hero dish containing Category + Dish Name */}
       <div
