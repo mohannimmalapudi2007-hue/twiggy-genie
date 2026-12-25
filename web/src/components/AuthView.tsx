@@ -173,21 +173,13 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
 
   return (
     <div className="relative min-h-screen overflow-hidden flex flex-col bg-[#FDFBF7]">
-      {/* Full-bleed steaming rice bowl background + subtle warm veil for readability */}
-      <div className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden">
+      {/* Centered medium-size steaming rice bowl background at medium opacity */}
+      <div className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden flex items-center justify-center landing-canvas">
         <img
           src="/hero-bowl.jpg"
           alt=""
           aria-hidden="true"
-          className="w-full h-full object-cover object-center opacity-70"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(253,251,247,0.18)_0%,rgba(253,251,247,0.52)_68%,rgba(253,251,247,0.72)_100%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#FDFBF7]/68 via-[#FDFBF7]/24 to-[#FDFBF7]/48"
+          className="hero-bowl-mask w-[82vw] max-w-[740px] h-auto object-contain mix-blend-multiply opacity-[0.52]"
         />
         <HeroBowl3D
           mode="overlay"
