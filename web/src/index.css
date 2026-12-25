@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --bg-warm: #FDFBF7;
+  --bg-warm: #FAF7F2;
   --surface: #FFFFFF;
-  --soft-neutral: #F4F1EA;
-  --brand-sage: #6B8F71;
-  --brand-sage-dark: #3F5E44;
-  --accent-coral: #E8735A;
-  --accent-coral-dark: #C8563E;
-  --ink: #242A26;
+  --soft-neutral: #F2EEE6;
+  --brand-sage: #5E8264;
+  --brand-sage-dark: #34523A;
+  --accent-coral: #D96950;
+  --accent-coral-dark: #B94F38;
+  --ink: #1E2420;
 }
 
 body {
@@ -23,32 +23,45 @@ body {
 }
 
 .landing-canvas {
-  background-color: #FDFBF7;
+  background-color: #FAF7F2;
   background-image:
-    radial-gradient(640px circle at 12% 18%, rgba(107, 143, 113, 0.11), transparent 60%),
-    radial-gradient(520px circle at 88% 82%, rgba(232, 115, 90, 0.08), transparent 60%);
+    radial-gradient(900px circle at 50% 42%, rgba(255, 255, 255, 0.85), transparent 62%),
+    radial-gradient(720px circle at 8% 12%, rgba(94, 130, 100, 0.08), transparent 55%),
+    radial-gradient(640px circle at 92% 88%, rgba(217, 105, 80, 0.06), transparent 55%);
 }
 
-.hero-bowl-mask {
-  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 52%, #000 56%, transparent 98%);
-  mask-image: radial-gradient(ellipse 68% 72% at 50% 52%, #000 56%, transparent 98%);
+.hero-bowl-soft {
+  -webkit-mask-image: radial-gradient(ellipse 43% 43% at 50% 54%, #000 54%, transparent 88%);
+  mask-image: radial-gradient(ellipse 43% 43% at 50% 54%, #000 54%, transparent 88%);
 }
 
-@keyframes heroFloat {
-  0%, 100% {
-    transform: translateY(0px);
+@keyframes subtleRise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
   }
-  50% {
-    transform: translateY(-6px);
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.hero-float {
-  animation: heroFloat 6.5s ease-in-out infinite;
+.animate-rise {
+  animation: subtleRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-rise-delay {
+  animation: subtleRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.animate-rise-delay-2 {
+  animation: subtleRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-float {
+  .animate-rise,
+  .animate-rise-delay,
+  .animate-rise-delay-2 {
     animation: none;
   }
   * {
