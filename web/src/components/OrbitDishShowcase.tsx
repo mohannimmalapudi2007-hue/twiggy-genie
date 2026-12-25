@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type { Diet } from "../types";
+import { HeroBowl3D } from "./HeroBowl3D";
 
 export interface DishCategory {
   id: Diet;
@@ -7,7 +8,6 @@ export interface DishCategory {
   shortLabel: string;
   dishTitle: string;
   badgeTop: string;
-  badgeSub: string;
   accent: string;
   accentSoft: string;
   dotColor: string;
@@ -21,7 +21,6 @@ export const DISH_CATEGORIES: DishCategory[] = [
     shortLabel: "Veg",
     dishTitle: "Paneer Tikka Pulao",
     badgeTop: "Pure Veg",
-    badgeSub: "Fresh herbs",
     accent: "#34523A",
     accentSoft: "#DCE7DD",
     dotColor: "#2F7D4A",
@@ -33,7 +32,6 @@ export const DISH_CATEGORIES: DishCategory[] = [
     shortLabel: "Jain",
     dishTitle: "Sattvic Dal Khichdi",
     badgeTop: "Jain",
-    badgeSub: "No root veg",
     accent: "#B87A1E",
     accentSoft: "#F6E9CE",
     dotColor: "#D48A1E",
@@ -45,7 +43,6 @@ export const DISH_CATEGORIES: DishCategory[] = [
     shortLabel: "Egg",
     dishTitle: "Masala Egg Rice",
     badgeTop: "Egg",
-    badgeSub: "Spiced curry",
     accent: "#C6643F",
     accentSoft: "#F8E1D7",
     dotColor: "#D9693E",
@@ -57,7 +54,6 @@ export const DISH_CATEGORIES: DishCategory[] = [
     shortLabel: "Non-Veg",
     dishTitle: "Chicken Biryani",
     badgeTop: "Non-Veg",
-    badgeSub: "Classic spice",
     accent: "#B9443B",
     accentSoft: "#F7DCD9",
     dotColor: "#C83E37",
@@ -65,192 +61,232 @@ export const DISH_CATEGORIES: DishCategory[] = [
   },
 ];
 
-export const ORBIT_ROLL_MS = 1250;
-export const ORBIT_HOLD_MS = 250;
+export const ORBIT_ROLL_MS = 1200;
+export const ORBIT_HOLD_MS = 650;
+
+function easeOutCubicQuart(t: number): number {
+  return 1 - Math.pow(1 - t, 3.6);
+}
 
 /**
- * Full-bleed right-side circular dish turntable:
- * - Only ONE massive hero dish sits fully in view on the left arc of the coral ring.
- * - The two neighboring dishes peek subtly in from the top-right and bottom-right edges.
- * - The fourth dish sits completely off-screen to the right.
- * - Dishes roll smoothly around the circular ring with a brief 0.25s pause between rolls.
+ * Full-bleed right-side OVAL dish turntable:
+ * - Sculptural elliptical coral track (wider than tall).
+ * - One huge hero bowl sits prominently filling the space beside the copy.
+ * - Two neighboring bowls peek gracefully from the top-right and bottom-right edges.
+ * - Fourth bowl stays off-screen right.
+ * - Rising white steam drifts continuously from every visible dish.
+ * - Dish name sits inside the circular category badge on the hero dish (no bottom arrow bar).
  */
 export function OrbitDishShowcase({
   activeIndex,
   rotationStep,
   onSelectIndex,
-  onPrev,
-  onNext,
   onHoverChange,
 }: {
   activeIndex: number;
   rotationStep: number;
   onSelectIndex: (idx: number) => void;
-  onPrev: () => void;
-  onNext: () => void;
   onHoverChange: (hovered: boolean) => void;
 }) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageSize, setStageSize] = useState({ width: 860, height: 740 });
+  const [displayStep, setDisplayStep] = useState(rotationStep);
+  const animStepRef = useRef(rotationStep);
+
+  // Measure the right-side stage dynamically so the oval geometry scales cleanly on every viewport
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setStageSize({ width: rect.width, height: rect.height });
+      }
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Smooth 60fps elliptical glide along the oval track when rotationStep changes
+  useEffect(() => {
+    const from = animStepRef.current;
+    const to = rotationStep;
+    if (from === to) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      animStepRef.current = to;
+      setDisplayStep(to);
+      return;
+    }
+
+    let rafId = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / ORBIT_ROLL_MS);
+      const val = from + (to - from) * easeOutCubicQuart(t);
+      animStepRef.current = val;
+      setDisplayStep(val);
+      if (t < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [rotationStep]);
+
+  const { width: sw, height: sh } = stageSize;
+  const isCompact = sw < 640;
+
+  // True oval geometry: rx > ry (sculptural ellipse sweeping across the right half)
+  const rx = isCompact ? sw * 0.58 : Math.min(540, Math.max(380, sw * 0.59));
+  const ry = isCompact ? sh * 0.56 : Math.min(410, Math.max(310, sh * 0.56));
+  const cx = isCompact ? sw * 0.96 : sw * 0.97;
+  const cy = sh * 0.5;
+  const strokeW = isCompact ? 34 : Math.round(Math.min(72, Math.max(52, sw * 0.08)));
+
+  // Big bold dish sizes — active hero bowl fills the blank space between left copy and the oval arc
+  const baseBowlSize = isCompact
+    ? Math.min(256, Math.max(200, sw * 0.66))
+    : Math.min(570, Math.max(390, Math.min(sw * 0.66, sh * 0.77)));
+
   const activeDish = DISH_CATEGORIES[activeIndex];
+
+  // Position of the active bowl's lower-right rim for the circular category+name badge
+  const heroX = cx - rx;
+  const heroY = cy;
+  const badgeSize = isCompact ? 96 : Math.round(Math.min(144, Math.max(114, baseBowlSize * 0.25)));
+  const badgeOffset = baseBowlSize * 0.34;
 
   return (
     <div
-      className="relative w-full h-full select-none flex flex-col items-center justify-center"
+      ref={stageRef}
+      className="relative w-full h-[380px] sm:h-[520px] lg:h-[700px] xl:h-[748px] overflow-hidden select-none"
       onMouseEnter={() => onHoverChange(true)}
       onMouseLeave={() => onHoverChange(false)}
     >
-      {/* Clipped viewport band for the sweeping giant ring and peeking top/bottom edge bowls */}
-      <div className="relative w-full h-[360px] sm:h-[520px] lg:h-[700px] xl:h-[740px] overflow-hidden">
-        {/* Giant ring centered right on the far-right viewport edge so 1 bowl is full and 2 peek at top/bottom edges */}
-        <div
-          className="absolute top-1/2 -translate-y-1/2 right-[-190px] sm:right-[-250px] lg:right-[-330px] xl:right-[-375px] w-[330px] h-[330px] sm:w-[500px] sm:h-[500px] lg:w-[700px] lg:h-[700px] xl:w-[760px] xl:h-[760px]"
-        >
-          {/* Bold sweeping coral ring */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full border-[32px] sm:border-[48px] lg:border-[64px] xl:border-[72px] border-[#E8735A] shadow-[inset_0_10px_36px_rgba(140,48,30,0.14),0_24px_64px_-28px_rgba(232,115,90,0.42)]"
-          />
+      {/* Crisp anti-aliased coral OVAL ring + inner dashed orbital track */}
+      <svg
+        aria-hidden="true"
+        width={sw}
+        height={sh}
+        className="absolute inset-0 pointer-events-none"
+      >
+        <defs>
+          <filter id="ovalShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="14" stdDeviation="20" floodColor="#E8735A" floodOpacity="0.24" />
+          </filter>
+        </defs>
+        <ellipse
+          cx={cx}
+          cy={cy}
+          rx={rx}
+          ry={ry}
+          fill="#FAF6EE"
+          stroke="#E8735A"
+          strokeWidth={strokeW}
+          filter="url(#ovalShadow)"
+        />
+        <ellipse
+          cx={cx}
+          cy={cy}
+          rx={rx + strokeW * 0.62}
+          ry={ry + strokeW * 0.62}
+          fill="none"
+          stroke="rgba(52,82,58,0.18)"
+          strokeWidth="1.25"
+          strokeDasharray="6 7"
+        />
+      </svg>
 
-          {/* Soft cream inner disc */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-[32px] sm:inset-[48px] lg:inset-[64px] xl:inset-[72px] rounded-full bg-[#FAF6EE]"
-          />
+      {/* All 4 dishes gliding smoothly along the exact oval path */}
+      {DISH_CATEGORIES.map((dish, idx) => {
+        const thetaRad = Math.PI + (idx - displayStep) * (Math.PI / 2);
+        const x = cx + rx * Math.cos(thetaRad);
+        const y = cy + ry * Math.sin(thetaRad);
 
-          {/* Delicate rotating dashed orbital guide track */}
+        // Smooth prominence curve: 1.0 at left apex (cos = -1), smaller on right/back (cos = +1)
+        const cosT = Math.cos(thetaRad); // -1 = active hero, 0 = top/bottom edge peek, +1 = off-screen right
+        const scale = 0.86 + (1 - cosT) * 0.07; // 1.00 active, 0.93 edge peeker, 0.86 back
+        const opacity = cosT > 0.45 ? Math.max(0, 1 - (cosT - 0.45) / 0.35) : 1;
+        const zIndex = Math.round((1 - cosT) * 20) + 10;
+        const isActive = idx === activeIndex;
+
+        return (
           <div
-            aria-hidden="true"
-            className="absolute -inset-[10px] sm:-inset-[16px] rounded-full border border-dashed border-[#34523A]/20 pointer-events-none"
+            key={dish.id}
             style={{
-              transform: `rotate(${rotationStep * -90}deg)`,
-              transition: `transform ${ORBIT_ROLL_MS}ms cubic-bezier(0.32, 0.72, 0, 1)`,
+              left: `${x}px`,
+              top: `${y}px`,
+              width: `${baseBowlSize}px`,
+              height: `${baseBowlSize}px`,
+              transform: `translate(-50%, -50%) scale(${scale})`,
+              opacity,
+              zIndex,
             }}
-          />
-
-          {/* Circular rotating stage carrying all 4 massive 3D stoneware bowls */}
-          <div className="absolute inset-0 z-10" style={{ perspective: "1400px" }}>
-            {DISH_CATEGORIES.map((dish, idx) => {
-              const angleDeg = 180 + (idx - rotationStep) * 90;
-              const norm = ((idx - activeIndex) % 4 + 4) % 4;
-              const isActive = norm === 0;
-              const isRightBack = norm === 2;
-
-              // Active hero bowl is monumental (scale 1); top/bottom edge peekers stay very large (0.86);
-              // back 4th dish stays tucked completely off-screen right. Solid opacity avoids ghosting mid-roll.
-              const scale = isActive ? 1 : isRightBack ? 0.72 : 0.86;
-              const opacity = isRightBack ? 0 : 1;
-              const zIndex = isActive ? 30 : isRightBack ? 5 : 20;
-
-              return (
+            className="absolute pointer-events-none"
+          >
+            <button
+              type="button"
+              onClick={() => onSelectIndex(idx)}
+              aria-label={`View ${dish.label} dish: ${dish.dishTitle}`}
+              aria-pressed={isActive}
+              className={`pointer-events-auto relative w-full h-full rounded-full p-0 bg-[#232729] cursor-pointer group focus:outline-none focus-visible:ring-4 focus-visible:ring-[#34523A]/35 ${
+                isActive
+                  ? "shadow-[0_44px_92px_-18px_rgba(25,32,27,0.46),0_16px_32px_-12px_rgba(25,32,27,0.28)]"
+                  : "shadow-[0_26px_54px_-14px_rgba(25,32,27,0.34)] hover:brightness-105"
+              }`}
+            >
+              {/* Overhead dish photo clipped precisely to the dark stoneware ceramic rim */}
+              <div className="relative w-full h-full rounded-full overflow-hidden bg-[#232729]">
+                <img
+                  src={dish.image}
+                  alt={`${dish.label} dish — ${dish.dishTitle}`}
+                  draggable={false}
+                  className="w-full h-full object-cover scale-[1.37] select-none transition-transform duration-700 group-hover:scale-[1.41]"
+                />
+                {/* Soft 3D overhead plate lighting sheen */}
                 <div
-                  key={dish.id}
-                  style={{
-                    transform: `rotate(${angleDeg}deg)`,
-                    zIndex,
-                    transition: `transform ${ORBIT_ROLL_MS}ms cubic-bezier(0.32, 0.72, 0, 1)`,
-                  }}
-                  className="absolute inset-0 pointer-events-none"
-                >
-                  <div className="absolute top-1/2 right-0 w-0 h-0 flex items-center justify-center">
-                    <button
-                      type="button"
-                      onClick={() => onSelectIndex(idx)}
-                      aria-label={`View ${dish.label} dish: ${dish.dishTitle}`}
-                      aria-pressed={isActive}
-                      style={{
-                        transform: `rotate(${-angleDeg}deg) scale(${scale})`,
-                        opacity,
-                        transition: `transform ${ORBIT_ROLL_MS}ms cubic-bezier(0.32, 0.72, 0, 1), opacity 650ms ease, box-shadow 650ms ease`,
-                      }}
-                      className={`pointer-events-auto shrink-0 relative rounded-full p-0 bg-[#232729] cursor-pointer group focus:outline-none focus-visible:ring-4 focus-visible:ring-[#34523A]/35 w-[228px] h-[228px] sm:w-[320px] sm:h-[320px] lg:w-[420px] lg:h-[420px] xl:w-[460px] xl:h-[460px] ${
-                        isActive
-                          ? "shadow-[0_42px_88px_-18px_rgba(25,32,27,0.46),0_16px_32px_-12px_rgba(25,32,27,0.28)]"
-                          : "shadow-[0_26px_54px_-14px_rgba(25,32,27,0.34)] hover:brightness-105"
-                      }`}
-                    >
-                      {/* Inner photo clipped precisely to the dark stoneware ceramic rim */}
-                      <div className="relative w-full h-full rounded-full overflow-hidden bg-[#232729]">
-                        <img
-                          src={dish.image}
-                          alt={`${dish.label} dish — ${dish.dishTitle}`}
-                          draggable={false}
-                          className="w-full h-full object-cover scale-[1.37] select-none transition-transform duration-700 group-hover:scale-[1.41]"
-                        />
-                        {/* Realistic 3D overhead plate lighting sheen */}
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-full pointer-events-none bg-[radial-gradient(circle_at_28%_24%,rgba(255,255,255,0.22)_0%,rgba(255,255,255,0)_44%,rgba(12,16,13,0.22)_100%)]"
-                        />
-                      </div>
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full pointer-events-none bg-[radial-gradient(circle_at_28%_24%,rgba(255,255,255,0.22)_0%,rgba(255,255,255,0)_44%,rgba(12,16,13,0.22)_100%)]"
+                />
+              </div>
+
+              {/* Continuous soft rising white steam from EVERY dish */}
+              <HeroBowl3D
+                className="absolute -top-[16%] inset-x-0 bottom-[6%] z-20 w-full h-[110%]"
+                density={isActive ? 36 : 22}
+                baseY={0.6}
+                maxOpacity={isActive ? 0.56 : 0.48}
+                spread={0.58}
+              />
+            </button>
           </div>
+        );
+      })}
 
-          {/* Floating circular category badge resting on the lower-right rim of the hero bowl */}
-          <div
-            key={`badge-${activeDish.id}`}
-            style={{ backgroundColor: activeDish.accent }}
-            className="absolute left-[-6%] sm:left-[8%] lg:left-[12%] xl:left-[13%] bottom-[12%] sm:bottom-[17%] lg:bottom-[19%] z-40 w-[72px] h-[72px] sm:w-[98px] sm:h-[98px] lg:w-[114px] lg:h-[114px] rounded-full text-white shadow-[0_18px_38px_-10px_rgba(30,36,32,0.44)] ring-4 ring-[#FAF6EE] flex flex-col items-center justify-center text-center px-2 animate-badge-pop pointer-events-none"
-          >
-            <span className="font-display text-[15px] sm:text-[19px] lg:text-[22px] font-medium leading-none">
-              {activeDish.badgeTop}
-            </span>
-            <span className="text-[9.5px] sm:text-[10.5px] lg:text-[11.5px] font-medium tracking-wide text-white/92 mt-1 leading-tight">
-              {activeDish.badgeSub}
-            </span>
-          </div>
-        </div>
-
-        {/* Desktop navigation controls cleanly tucked below the giant hero bowl */}
-        <div className="hidden lg:flex items-center gap-2.5 absolute bottom-5 left-4 xl:left-6 z-40">
-          <button
-            type="button"
-            onClick={onPrev}
-            aria-label="Previous dish"
-            className="w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#1E2420] border border-[#1E2420]/10 shadow-sm flex items-center justify-center transition cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={onNext}
-            aria-label="Next dish"
-            className="w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#1E2420] border border-[#1E2420]/10 shadow-sm flex items-center justify-center transition cursor-pointer"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-          <span
-            key={activeDish.id}
-            className="ml-1 px-3 py-1 rounded-full bg-white/85 backdrop-blur-xs border border-[#1E2420]/8 text-[12.5px] font-medium text-[#1E2420]/78 whitespace-nowrap"
-          >
-            {activeDish.dishTitle}
-          </span>
-        </div>
-      </div>
-
-      {/* Mobile & tablet navigation bar cleanly below the clipped orbit stage */}
-      <div className="flex lg:hidden items-center justify-center gap-2.5 pt-3 pb-1 relative z-40">
-        <button
-          type="button"
-          onClick={onPrev}
-          aria-label="Previous dish"
-          className="w-9 h-9 rounded-full bg-white hover:bg-[#F3EFE7] text-[#1E2420] border border-[#1E2420]/10 shadow-sm flex items-center justify-center transition cursor-pointer"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-        <span className="text-[12.5px] font-medium text-[#1E2420]/75 min-w-[146px] text-center">
+      {/* Floating circular badge on the lower-right rim of the hero dish containing Category + Dish Name */}
+      <div
+        key={`badge-${activeDish.id}`}
+        style={{
+          left: `${heroX + badgeOffset}px`,
+          top: `${heroY + badgeOffset}px`,
+          width: `${badgeSize}px`,
+          height: `${badgeSize}px`,
+          backgroundColor: activeDish.accent,
+        }}
+        className="absolute -translate-x-1/2 -translate-y-1/2 z-[60] rounded-full text-white shadow-[0_20px_42px_-10px_rgba(30,36,32,0.46)] ring-4 ring-[#FAF6EE] flex flex-col items-center justify-center text-center px-3 animate-badge-pop pointer-events-none"
+      >
+        <span className="text-[8.5px] sm:text-[9.5px] lg:text-[10px] font-semibold uppercase tracking-[0.14em] text-white/82 leading-none">
+          {activeDish.badgeTop}
+        </span>
+        <span className="font-display text-[12px] sm:text-[13.5px] lg:text-[16px] font-medium leading-[1.12] mt-1.5">
           {activeDish.dishTitle}
         </span>
-        <button
-          type="button"
-          onClick={onNext}
-          aria-label="Next dish"
-          className="w-9 h-9 rounded-full bg-white hover:bg-[#F3EFE7] text-[#1E2420] border border-[#1E2420]/10 shadow-sm flex items-center justify-center transition cursor-pointer"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
       </div>
     </div>
   );

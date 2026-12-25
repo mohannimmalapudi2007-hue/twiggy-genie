@@ -35,7 +35,7 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<"register" | "login">("register");
 
-  // Smooth continuous auto-roll: roll takes ORBIT_ROLL_MS (1.25s), then pauses briefly ORBIT_HOLD_MS (0.25s) before rolling to the next dish
+  // Smooth continuous auto-roll: glides for ORBIT_ROLL_MS (1.2s), holds for ORBIT_HOLD_MS (0.65s >= 0.5s), then rolls onward
   useEffect(() => {
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -55,16 +55,6 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
     const delta = (targetIdx - activeIndex + DISH_CATEGORIES.length) % DISH_CATEGORIES.length;
     setRotationStep((s) => s + delta);
     setActiveIndex(targetIdx);
-  }
-
-  function handleNext() {
-    setRotationStep((s) => s + 1);
-    setActiveIndex((i) => (i + 1) % DISH_CATEGORIES.length);
-  }
-
-  function handlePrev() {
-    setRotationStep((s) => s - 1);
-    setActiveIndex((i) => (i - 1 + DISH_CATEGORIES.length) % DISH_CATEGORIES.length);
   }
 
   function openAuth(mode: "register" | "login") {
@@ -105,11 +95,11 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
         </nav>
       </header>
 
-      {/* Main split hero: Editorial copy left | Full-bleed giant rolling dish ring right */}
+      {/* Main split hero: Tight editorial copy left | Expanded oval rolling dish ring right */}
       <main className="relative flex-1 w-full flex flex-col lg:flex-row items-center overflow-x-clip">
         {/* LEFT SIDE — Twiggy Genie copy, 4 interactive diet pills, CTA, stats */}
-        <div className="w-full lg:w-[46%] xl:w-[44%] px-6 sm:px-10 lg:pl-14 lg:pr-4 py-6 lg:py-8 relative z-30 animate-rise">
-          <div className="max-w-[540px] lg:ml-auto lg:mr-0 space-y-6 lg:space-y-7">
+        <div className="w-full lg:w-[41%] xl:w-[40%] px-6 sm:px-10 lg:pl-14 lg:pr-2 py-6 lg:py-8 relative z-30 animate-rise">
+          <div className="max-w-[520px] lg:ml-auto lg:mr-0 space-y-6 lg:space-y-7">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#1E2420]/8 text-[12px] font-medium text-[#34523A] shadow-[0_2px_10px_-4px_rgba(30,36,32,0.08)]">
               <Sparkles className="w-3.5 h-3.5 text-[#E8735A]" />
               Your personal food ordering assistant
@@ -121,7 +111,7 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
                 <em className="italic font-normal text-[#34523A] whitespace-nowrap">just the way</em>{" "}
                 <span className="whitespace-nowrap">you like it.</span>
               </h1>
-              <p className="text-[15.5px] sm:text-[16px] text-[#1E2420]/68 leading-[1.65] max-w-[44ch]">
+              <p className="text-[15.5px] sm:text-[16px] text-[#1E2420]/68 leading-[1.65] max-w-[42ch]">
                 Tell Genie what you&apos;re craving in English or Hinglish. It remembers your diet,
                 avoids ingredients you&apos;re allergic to, stays within your budget, and always
                 asks before placing an order.
@@ -219,14 +209,12 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
           </div>
         </div>
 
-        {/* RIGHT SIDE — Full-bleed edge-to-edge giant rolling dish ring */}
-        <div className="w-full lg:w-[54%] xl:w-[56%] relative z-10 animate-rise-delay">
+        {/* RIGHT SIDE — Wider full-bleed stage with oversized oval ring & giant steaming bowls */}
+        <div className="w-full lg:w-[59%] xl:w-[60%] relative z-10 animate-rise-delay">
           <OrbitDishShowcase
             activeIndex={activeIndex}
             rotationStep={rotationStep}
             onSelectIndex={selectDish}
-            onPrev={handlePrev}
-            onNext={handleNext}
             onHoverChange={setRingPaused}
           />
         </div>
@@ -247,7 +235,7 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (p: Profile) =>
         <span>Bengaluru &middot; Mumbai &middot; Delhi &middot; Hyderabad &middot; Chennai &middot; Pune</span>
       </footer>
 
-      {/* Sign In / Register / Forgot Password OTP Modal */}
+      {/* Glassy Sign In / Register / Forgot Password OTP Modal */}
       <AuthModal
         isOpen={modalOpen}
         initialMode={modalMode}
