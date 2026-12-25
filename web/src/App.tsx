@@ -206,7 +206,7 @@ export function App() {
       {/* Shared multi-dish food & culinary-arc backdrop across Genie Chat, Orders, and Profile & MCP */}
       <AppBackdrop />
 
-      <header className="relative z-20 sticky top-0 bg-[#FFFDF9]/52 backdrop-blur-[18px] backdrop-saturate-[185%] border-b border-white/75 px-4 py-3 shadow-[0_2px_20px_-10px_rgba(20,26,22,0.12)]">
+      <header className="relative z-20 sticky top-0 bg-[#FFFDF9]/58 backdrop-blur-[20px] backdrop-saturate-[180%] border-b border-white/75 px-4 py-3 shadow-[0_2px_20px_-10px_rgba(20,26,22,0.16)]">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[#34523A] text-white flex items-center justify-center shadow-xs">
@@ -280,7 +280,7 @@ export function App() {
       <main className="relative z-10 flex-1">
         {tab === "chat" && (
           <div className="max-w-6xl mx-auto p-4 grid md:grid-cols-3 gap-6 h-[calc(100vh-70px)]">
-            <div className="md:col-span-2 bg-[#FFFDF9]/42 backdrop-blur-[20px] backdrop-saturate-[195%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/6 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(20,26,22,0.24)] flex flex-col overflow-hidden">
+            <div className="md:col-span-2 bg-[#FFFDF9]/52 backdrop-blur-[22px] backdrop-saturate-[185%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/8 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(40,26,14,0.34)] flex flex-col overflow-hidden">
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {messages.length === 0 && (
                   <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-3">

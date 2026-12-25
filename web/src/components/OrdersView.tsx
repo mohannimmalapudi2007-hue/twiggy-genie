@@ -97,7 +97,7 @@ export function OrdersView({ initialOrderId }: { initialOrderId?: string | null 
       <div className="space-y-3">
         <h2 className="font-display text-xl font-medium text-[#141A16]">Order History</h2>
         {orders.length === 0 ? (
-          <div className="p-6 bg-[#FFFDF9]/42 backdrop-blur-[20px] backdrop-saturate-[195%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/6 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.92),0_18px_46px_-22px_rgba(20,26,22,0.2)] text-sm text-[#141A16]/68">
+          <div className="p-6 bg-[#FFFDF9]/52 backdrop-blur-[22px] backdrop-saturate-[185%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/8 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.92),0_18px_46px_-22px_rgba(40,26,14,0.3)] text-sm text-[#141A16]/72">
             No orders yet.
           </div>
         ) : (
@@ -108,8 +108,8 @@ export function OrdersView({ initialOrderId }: { initialOrderId?: string | null 
               onClick={async () => setSelected(await api.trackOrder(o.id))}
               className={`w-full text-left p-3.5 rounded-2xl border transition backdrop-blur-[20px] backdrop-saturate-[195%] cursor-pointer ${
                 selected?.order_id === o.id
-                  ? "bg-[#FFFDF9]/62 border-[#34523A]/55 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_14px_34px_-16px_rgba(20,26,22,0.22)]"
-                  : "bg-[#FFFDF9]/40 border-white/75 hover:bg-[#FFFDF9]/58"
+                  ? "bg-[#FFFDF9]/72 border-[#34523A]/55 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_14px_34px_-16px_rgba(40,26,14,0.28)]"
+                  : "bg-[#FFFDF9]/50 border-white/75 hover:bg-[#FFFDF9]/66"
               }`}
             >
               <div className="flex justify-between items-center">
@@ -136,7 +136,7 @@ export function OrdersView({ initialOrderId }: { initialOrderId?: string | null 
           </div>
         )}
         {selected ? (
-          <div className="bg-[#FFFDF9]/42 backdrop-blur-[20px] backdrop-saturate-[195%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/6 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(20,26,22,0.24)] p-6 space-y-5">
+          <div className="bg-[#FFFDF9]/52 backdrop-blur-[22px] backdrop-saturate-[185%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/8 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(40,26,14,0.34)] p-6 space-y-5">
             <div className="flex flex-wrap justify-between items-start gap-3">
               <div>
                 <div className="text-xs text-[#141A16]/60">{selected.order_id}</div>
@@ -204,7 +204,7 @@ export function OrdersView({ initialOrderId }: { initialOrderId?: string | null 
             )}
           </div>
         ) : (
-          <div className="p-8 bg-[#FFFDF9]/42 backdrop-blur-[20px] backdrop-saturate-[195%] rounded-2xl border border-white/80 text-center text-sm text-[#141A16]/65">
+          <div className="p-8 bg-[#FFFDF9]/52 backdrop-blur-[22px] backdrop-saturate-[185%] rounded-2xl border border-white/80 text-center text-sm text-[#141A16]/70">
             Select an order to view live tracking.
           </div>
         )}

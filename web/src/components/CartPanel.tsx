@@ -82,7 +82,7 @@ export function CartPanel({
   const overBudget = budgetCap !== null && (cart?.total ?? 0) > budgetCap;
 
   return (
-    <div className="bg-[#FFFDF9]/42 backdrop-blur-[20px] backdrop-saturate-[195%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/6 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(20,26,22,0.24)] p-4 flex flex-col h-full">
+    <div className="bg-[#FFFDF9]/52 backdrop-blur-[22px] backdrop-saturate-[185%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/8 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(40,26,14,0.34)] p-4 flex flex-col h-full">
       <div className="flex items-center justify-between pb-3 border-b border-[#1E2420]/10">
         <div className="flex items-center gap-2 font-semibold text-sm text-[#141A16]">
           <ShoppingBag className="w-4 h-4 text-[#34523A]" />

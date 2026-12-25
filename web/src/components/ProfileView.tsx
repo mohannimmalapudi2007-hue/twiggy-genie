@@ -66,7 +66,7 @@ export function ProfileView({
     <div className="max-w-4xl mx-auto p-4 sm:py-6 grid md:grid-cols-2 gap-6">
       <form
         onSubmit={saveProfile}
-        className="bg-[#FFFDF9]/42 backdrop-blur-[20px] backdrop-saturate-[195%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/6 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(20,26,22,0.24)] p-6 space-y-4"
+        className="bg-[#FFFDF9]/52 backdrop-blur-[22px] backdrop-saturate-[185%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/8 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(40,26,14,0.34)] p-6 space-y-4"
       >
         <h2 className="font-display text-xl font-medium text-[#141A16]">Profile &amp; Guardrails</h2>
         <div>
@@ -155,7 +155,7 @@ export function ProfileView({
         </button>
       </form>
 
-      <div className="bg-[#FFFDF9]/42 backdrop-blur-[20px] backdrop-saturate-[195%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/6 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(20,26,22,0.24)] p-6 space-y-4">
+      <div className="bg-[#FFFDF9]/52 backdrop-blur-[22px] backdrop-saturate-[185%] rounded-2xl border border-white/80 ring-1 ring-[#1E2420]/8 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),0_26px_68px_-24px_rgba(40,26,14,0.34)] p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-medium text-[#141A16] flex items-center gap-2">
             <Key className="w-4 h-4 text-[#34523A]" /> MCP Access Tokens
